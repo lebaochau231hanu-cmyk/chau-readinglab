@@ -461,7 +461,7 @@ body.focus .leadin{opacity:.9}
 
 <main><div class="wrap" id="app"></div></main>
 
-<footer><span class="sign">Designed by <b>Le Bao Chau</b></span></footer>
+<footer><span class="sign">By <b>Le Bao Chau</b></span></footer>
 
 
 <script src="tests.js"></script>
@@ -528,7 +528,7 @@ function renderHome(){
   <section class="home-hero">
     <p class="eyebrow">Chau's Reading Lab</p>
     <h1>Everyday reading for <span class="hl">PTE Learners</span></h1>
-    <p class="lead">Choose a topic, then pick your level. Each task takes ${TESTS[0]?TESTS[0].minutes:5} minutes, and when you finish you get answer explanations and vocabulary practice.</p>
+    <p class="lead">Read at your pace. Learn in your way.</p>
   </section>
   <div class="cat-grid">${CATS.map(c=>{const items=list.filter(x=>catOf(x.t)===c);
     return `<a class="cat-card ${c.cls}" href="#${c.id}">
