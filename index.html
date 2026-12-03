@@ -303,6 +303,15 @@ a.logo{text-decoration:none}
 .home-hero{padding:18px 4px 6px;display:flex;flex-direction:column;gap:10px}
 .home-hero h1{font-size:clamp(30px,5vw,52px)}
 .home-hero .eyebrow{align-self:flex-start}
+/* ---- Tìm bài theo mã ---- */
+.code-search{display:flex;flex-direction:column;gap:10px}
+.cs-box{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #DCD6F5;border-radius:18px;padding:6px 8px 6px 16px;box-shadow:0 4px 0 rgba(70,48,154,.06)}
+.cs-box:focus-within{border-color:#6B57D6}
+.cs-box svg{flex:none;color:var(--muted)}
+.cs-box input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:17px;font-weight:600;padding:10px 0;background:transparent;color:var(--ink);text-transform:uppercase}
+.cs-box input::placeholder{text-transform:none;font-weight:500;color:#8A8D95}
+.cs-go{border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;padding:10px 18px;min-height:44px}
+.cs-hint{font-size:13px;color:var(--muted);margin:0 4px}
 .h-group{display:flex;flex-direction:column;gap:14px}
 .h-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .h-card{display:flex;flex-direction:column;gap:4px;padding:20px;border-radius:24px;text-decoration:none;
@@ -525,6 +534,14 @@ function renderHome(){
   stopTimer(); document.querySelectorAll(".timeup").forEach(x=>x.remove()); phase="home"; $("#timer").hidden=true; $("#taskType").textContent="Reading Library";
   const list=visible(), bm=list.filter(x=>marked[x.t.code]);
   app.innerHTML=`
+  <section class="code-search" aria-label="Search by code">
+    <form class="cs-box" id="csForm" role="search" autocomplete="off">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="csInput" type="search" inputmode="search" aria-label="Mã câu hỏi" placeholder="Tìm theo mã câu, vd: RFIB0112 hoặc 0112">
+      <button class="cs-go" type="submit">Tìm</button>
+    </form>
+    <div id="csResults" class="q-list" hidden></div>
+  </section>
   <section class="home-hero">
     <p class="eyebrow">Chau's Reading Lab</p>
     <h1>Everyday reading for <span class="hl">PTE Learners</span></h1>
@@ -537,7 +554,26 @@ function renderHome(){
       <span class="cat-go">${items.length} ${items.length===1?"reading":"readings"} →</span></a>`}).join("")}</div>
   ${bm.length?`<section class="h-group"><div class="section-title"><h2>Your bookmarks</h2><span>${bm.length}</span></div>
     <div class="q-list">${bm.map(x=>testRow(x.t)).join("")}</div></section>`:""}`;
+  bindCodeSearch();
   window.scrollTo({top:0});
+}
+/* Tìm bài theo mã: gõ "0112", "112" hoặc "RFIB0112" */
+function findByCode(q){
+  q=(q||"").toUpperCase().replace(/\s+/g,"");
+  if(!q) return [];
+  const exact=TESTS.find(t=>t.code.toUpperCase()===q||t.code.toUpperCase().replace(/^[A-Z]+0*/,"")===q.replace(/^[A-Z]*0*/,""));
+  const part=visible().map(x=>x.t).filter(t=>t.code.toUpperCase().includes(q.replace(/^[A-Z]+(?=\d)/,"")));
+  return exact?[exact,...part.filter(t=>t!==exact)]:part;
+}
+function bindCodeSearch(){
+  const f=$("#csForm"), inp=$("#csInput"), out=$("#csResults"); if(!f) return;
+  const show=()=>{
+    const q=inp.value.trim(); if(!q){out.hidden=true; out.innerHTML=""; return}
+    const r=findByCode(q).slice(0,8); out.hidden=false;
+    out.innerHTML=r.length?r.map(testRow).join(""):`<div class="empty">Không tìm thấy câu có mã “${esc(q)}”.</div>`;
+  };
+  inp.oninput=show;
+  f.onsubmit=e=>{e.preventDefault(); const r=findByCode(inp.value.trim()); if(r.length) location.hash=encodeURIComponent(r[0].code); else show()};
 }
 function renderTopic(c,lv){
   stopTimer(); document.querySelectorAll(".timeup").forEach(x=>x.remove()); phase="topic"; $("#timer").hidden=true; $("#taskType").textContent=c.name;

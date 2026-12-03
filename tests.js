@@ -3056,6 +3056,264 @@ window.TESTS = [
   ]
 },
 {
+  code: "RFIB0133",
+  category: "Money",
+  level: "Easy",
+  hidden: false,
+  type: "Drag and Drop – Fill in the Blanks",
+  topic: "Business · Organisations and management",
+  minutes: 4,
+  warmup: {
+    questions: [
+      "Bạn muốn làm việc ở một start-up nhỏ hay một tập đoàn lớn? Vì sao?",
+      "Theo bạn, ngoài con người bên trong, những yếu tố bên ngoài nào (kinh tế, luật pháp, công nghệ…) ảnh hưởng đến cách một công ty vận hành?"
+    ],
+    intro: "Đoạn văn là phần giới thiệu một khoá học miễn phí của OpenLearn về tổ chức (organizations). Khi đọc, hãy để ý khoá học sẽ tìm hiểu những khía cạnh nào của một tổ chức."
+  },
+  passage: [
+    "This OpenLearn free course, therefore, looks at the", {b:"1"},
+    "of organizations, specifically their objectives and structure. Organizational objectives and structure are key elements of organizations and they determine management", {b:"2"},
+    "and responsibilities within the organization. The course also considers the main environmental factors (economic, social, political, legal and technological) that impact on organizational", {b:"3"},
+    "."
+  ],
+  words: ["behavior","investigation","nature","peril","obligations","functions"],
+  answers: {"1":"nature","2":"functions","3":"behavior"},
+  explain: {
+    "1": {
+      ctx: "This OpenLearn free course, therefore, looks at the ___ of organizations, specifically their objectives and structure.",
+      grammar: [
+        "Giữa <b>the</b> và <b>of</b> cần <b>danh từ</b>: cả 6 từ đều là danh từ, nên phải dựa vào nghĩa."
+      ],
+      keep: ["behavior","investigation","nature","peril","obligations","functions"],
+      vocab: [
+        "<b>the nature of</b> = bản chất, đặc điểm cơ bản của. Phía sau giải thích rõ: <i>specifically their objectives and structure</i> (cụ thể là mục tiêu và cơ cấu).",
+        "Bẫy <b>investigation</b>: <i>looks at the investigation of</i> bị thừa ý, vì <i>looks at</i> đã có nghĩa là \"tìm hiểu\"."
+      ]
+    },
+    "2": {
+      ctx: "…they determine management ___ and responsibilities within the organization.",
+      grammar: [
+        "Sau <i>management</i>, nối với <i>responsibilities</i> bằng <i>and</i> → cần <b>danh từ số nhiều</b>: <i>functions, obligations</i>."
+      ],
+      keep: ["functions","obligations"],
+      vocab: [
+        "<b>management functions</b> = các chức năng quản lý (lập kế hoạch, tổ chức, lãnh đạo, kiểm soát). Cụm quen thuộc trong ngành quản trị.",
+        "Bẫy <b>obligations</b>: gần nghĩa với <i>responsibilities</i> (nghĩa vụ, trách nhiệm) nên đặt cạnh nhau thành lặp ý."
+      ]
+    },
+    "3": {
+      ctx: "…the main environmental factors… that impact on organizational ___.",
+      grammar: [
+        "Sau tính từ <i>organizational</i> cần <b>danh từ</b>: <i>behavior, nature, functions, obligations, investigation, peril</i>."
+      ],
+      keep: ["behavior","nature","functions","obligations","investigation","peril"],
+      vocab: [
+        "<b>organizational behavior</b> = hành vi tổ chức, là tên một môn học quen thuộc trong ngành kinh doanh: cách con người hành xử trong tổ chức.",
+        "<i>peril</i> (mối nguy hiểm) không hợp nghĩa với cả câu."
+      ]
+    }
+  },
+  collocations: [
+    {a:"the nature", b:"of"},
+    {a:"management", b:"functions"},
+    {a:"key", b:"elements"},
+    {a:"environmental", b:"factors"},
+    {a:"impact", b:"on"},
+    {a:"organizational", b:"behavior"}
+  ],
+  vocabulary: [
+    {term:"the nature of", type:"noun phrase", mean:"bản chất của", ex:"We need to understand the nature of the problem."},
+    {term:"objective", type:"noun", mean:"mục tiêu", ex:"Our main objective this year is to increase sales."},
+    {term:"determine", type:"verb", mean:"quyết định, xác định", ex:"Your score will determine which university you can enter."},
+    {term:"management functions", type:"noun phrase", mean:"các chức năng quản lý", ex:"Planning is one of the key management functions."},
+    {term:"impact on", type:"verb + prep", mean:"tác động đến", ex:"Rising costs impact on small businesses the most."}
+  ]
+},
+{
+  code: "RFIB0138",
+  category: "Others",
+  level: "Medium",
+  hidden: false,
+  type: "Drag and Drop – Fill in the Blanks",
+  topic: "Food · Organic food regulation",
+  minutes: 5,
+  warmup: {
+    questions: [
+      "Bạn có sẵn sàng trả thêm 30% để mua rau hữu cơ (organic) không?",
+      "Khi thấy nhãn \"organic\" trên bao bì, làm sao bạn biết sản phẩm đó thật sự hữu cơ? Ai là người kiểm tra?"
+    ],
+    intro: "Đoạn văn nói về cách ngành thực phẩm hữu cơ được quản lý ở nhiều quốc gia. Khi đọc, hãy để ý các từ thuộc nhóm \"luật lệ và kiểm soát\"."
+  },
+  passage: [
+    "Organic food production is a self-", {b:"1"},
+    "industry with government", {b:"2"},
+    "in some countries, distinct from private gardening. Currently, the European Union, the United States, Canada, Japan, and many other countries require producers to obtain special", {b:"3"},
+    "based on government-defined standards in order to market food as organic within their borders. In the", {b:"4"},
+    "of these regulations, foods marketed as organic are produced in a way that complies with organic", {b:"5"},
+    "set by national governments and international organic industry trade organizations."
+  ],
+  words: ["financed","measurements","oversight","insights","standards","clearance","certification","context","regulated"],
+  answers: {"1":"regulated","2":"oversight","3":"certification","4":"context","5":"standards"},
+  explain: {
+    "1": {
+      ctx: "Organic food production is a self-___ industry…",
+      grammar: [
+        "<b>self-</b> + <b>V3</b> tạo thành tính từ ghép đứng trước danh từ <i>industry</i>: <i>regulated, financed</i>."
+      ],
+      keep: ["regulated","financed"],
+      vocab: [
+        "<b>self-regulated</b> = tự quản lý, tự đặt ra quy định. Cả đoạn nói về quy định (<i>regulations, standards</i>).",
+        "Bẫy <b>financed</b>: <i>self-financed</i> (tự cấp vốn) là từ có thật, nhưng đoạn văn không nói về tiền."
+      ]
+    },
+    "2": {
+      ctx: "…a self-regulated industry with government ___ in some countries…",
+      grammar: [
+        "Sau <i>government</i> (danh từ làm tính từ) cần <b>danh từ</b>: <i>oversight, certification, clearance, standards, measurements, insights, context</i>."
+      ],
+      keep: ["oversight","certification","clearance","standards","measurements","insights","context"],
+      vocab: [
+        "<b>government oversight</b> = sự giám sát của chính phủ. Song song với <i>self-regulated</i>: ngành tự quản nhưng có nhà nước giám sát.",
+        "<i>government insights</i> (hiểu biết sâu sắc) không hợp nghĩa."
+      ]
+    },
+    "3": {
+      ctx: "…require producers to obtain special ___ based on government-defined standards…",
+      grammar: [
+        "Sau <i>obtain special</i> cần <b>danh từ</b> (thứ có thể xin được): <i>certification, clearance, oversight</i>."
+      ],
+      keep: ["certification","clearance","oversight"],
+      vocab: [
+        "<b>obtain certification</b> = được cấp chứng nhận. Muốn bán sản phẩm là \"organic\" phải có chứng nhận.",
+        "Bẫy <b>clearance</b>: = sự cho phép, giấy phép thông quan/an ninh (security clearance), không dùng cho chứng nhận hữu cơ."
+      ]
+    },
+    "4": {
+      ctx: "In the ___ of these regulations, foods marketed as organic are produced…",
+      grammar: [
+        "Cụm giới từ cố định <b>In the ___ of</b>: <i>context</i>."
+      ],
+      keep: ["context","insights","oversight"],
+      vocab: [
+        "<b>in the context of</b> = trong bối cảnh, trong phạm vi (của các quy định này).",
+        "<i>in the oversight of</i> không phải cách nói tự nhiên."
+      ]
+    },
+    "5": {
+      ctx: "…complies with organic ___ set by national governments and international organic industry trade organizations.",
+      grammar: [
+        "Sau <i>complies with organic</i> cần <b>danh từ số nhiều</b>: <i>standards, measurements, insights</i>."
+      ],
+      keep: ["standards","measurements","insights"],
+      vocab: [
+        "<b>comply with standards</b> = tuân thủ tiêu chuẩn. Manh mối: câu trước đã có <i>government-defined standards</i>.",
+        "<i>measurements</i> (số đo) và <i>insights</i> không \"được đặt ra\" để tuân thủ."
+      ]
+    }
+  },
+  collocations: [
+    {a:"self-", b:"regulated"},
+    {a:"government", b:"oversight"},
+    {a:"obtain", b:"certification"},
+    {a:"in the context", b:"of"},
+    {a:"comply", b:"with"},
+    {a:"organic", b:"standards"}
+  ],
+  vocabulary: [
+    {term:"self-regulated", type:"adjective", mean:"tự quản lý", ex:"The advertising industry is largely self-regulated."},
+    {term:"oversight", type:"noun", mean:"sự giám sát", ex:"Banks are under strict government oversight."},
+    {term:"certification", type:"noun", mean:"sự chứng nhận", ex:"You need certification to work as a nurse."},
+    {term:"in the context of", type:"phrase", mean:"trong bối cảnh của", ex:"Read the word in the context of the whole sentence."},
+    {term:"comply with", type:"verb + prep", mean:"tuân thủ", ex:"All factories must comply with safety rules."}
+  ]
+},
+{
+  code: "RFIB0142",
+  category: "Others",
+  level: "Medium",
+  hidden: false,
+  type: "Drag and Drop – Fill in the Blanks",
+  topic: "History · Japan and China",
+  minutes: 4,
+  warmup: {
+    questions: [
+      "Bánh mì có gốc từ bánh mì Pháp, nhưng giờ đã là món \"rất Việt Nam\". Bạn còn biết món ăn hay văn hoá nào được \"mượn\" rồi biến thành của mình?",
+      "Theo bạn, học hỏi từ văn hoá nước ngoài là điểm mạnh hay điểm yếu của một quốc gia?"
+    ],
+    intro: "Đoạn văn nói về việc Nhật Bản tiếp nhận tri thức từ Trung Quốc qua các thời kỳ. Khi đọc, hãy để ý sự đối lập giữa \"At times\" và \"At other times\"."
+  },
+  passage: [
+    "At times, a broad stream of knowledge flowed from China to Japan. At other times, this transfer was", {b:"1"},
+    "on one side or the other, and Japan", {b:"2"},
+    "on its own. But whether in isolation or not, Japan was always itself. Everything that", {b:"3"},
+    "from China was", {b:"4"},
+    "to suit Japanese tastes and needs."
+  ],
+  words: ["adapted","removed","arrived","halted","created","explored","developed"],
+  answers: {"1":"halted","2":"developed","3":"arrived","4":"adapted"},
+  explain: {
+    "1": {
+      ctx: "At other times, this transfer was ___ on one side or the other…",
+      grammar: [
+        "<b>was + V3</b> (bị động), chủ ngữ là <i>this transfer</i> (sự chuyển giao): <i>halted, removed, adapted, explored, developed, created</i>."
+      ],
+      keep: ["halted","removed","adapted","explored","developed","created"],
+      vocab: [
+        "<b>halted</b> = bị ngừng lại. Đối lập với câu trước: <i>At times… flowed</i> (có lúc chảy mạnh) ↔ <i>At other times… halted</i> (có lúc bị chặn lại).",
+        "<i>was removed</i> (bị dỡ bỏ) không hợp với \"sự chuyển giao tri thức\"."
+      ]
+    },
+    "2": {
+      ctx: "…and Japan ___ on its own.",
+      grammar: [
+        "Sau chủ ngữ <i>Japan</i> cần <b>động từ quá khứ</b>, và phía sau là <i>on its own</i> (không có tân ngữ) → cần <b>nội động từ</b>: <i>developed, arrived</i>."
+      ],
+      keep: ["developed","arrived"],
+      vocab: [
+        "<b>develop on its own</b> = tự phát triển. Khi bị cô lập (<i>in isolation</i>), Nhật Bản tự phát triển.",
+        "Bẫy <b>created/explored</b>: là ngoại động từ, cần tân ngữ (<i>created something</i>)."
+      ]
+    },
+    "3": {
+      ctx: "Everything that ___ from China was…",
+      grammar: [
+        "Sau <i>that</i> (đại từ quan hệ làm chủ ngữ) cần <b>động từ quá khứ</b>, theo sau là <i>from</i>: <i>arrived, developed</i>."
+      ],
+      keep: ["arrived","developed","removed"],
+      vocab: [
+        "<b>arrive from</b> = đến từ. Mọi thứ đến từ Trung Quốc.",
+        "<i>removed</i> là ngoại động từ, cần tân ngữ (<i>removed something from</i>)."
+      ]
+    },
+    "4": {
+      ctx: "…was ___ to suit Japanese tastes and needs.",
+      grammar: [
+        "<b>was + V3</b> (bị động), phía sau là <b>to + V</b> chỉ mục đích: <i>adapted, developed, created</i>."
+      ],
+      keep: ["adapted","developed","created","explored"],
+      vocab: [
+        "<b>be adapted to suit</b> = được điều chỉnh cho phù hợp với. Ý chính của bài: Nhật tiếp nhận nhưng luôn biến đổi theo cách của mình (<i>Japan was always itself</i>).",
+        "<i>was created to suit</i> sai ý: những thứ này đến từ Trung Quốc, không phải do Nhật tạo ra."
+      ]
+    }
+  },
+  collocations: [
+    {a:"a broad stream", b:"of knowledge"},
+    {a:"flow", b:"from … to …"},
+    {a:"develop", b:"on its own"},
+    {a:"in", b:"isolation"},
+    {a:"arrive", b:"from"},
+    {a:"adapted", b:"to suit"}
+  ],
+  vocabulary: [
+    {term:"transfer", type:"noun", mean:"sự chuyển giao", ex:"Technology transfer helps developing countries grow."},
+    {term:"halt", type:"verb", mean:"dừng lại, ngừng", ex:"Work on the bridge was halted because of the storm."},
+    {term:"in isolation", type:"phrase", mean:"trong sự cô lập, tách biệt", ex:"No country can develop in isolation today."},
+    {term:"adapt", type:"verb", mean:"điều chỉnh cho phù hợp", ex:"The recipe was adapted to suit local tastes."},
+    {term:"suit", type:"verb", mean:"phù hợp với", ex:"This job really suits your personality."}
+  ]
+},
+{
   code: "RFIB0387",
   category: "Science",
   level: "Medium",
