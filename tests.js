@@ -2773,6 +2773,190 @@ window.TESTS = [
   ]
 },
 {
+  code: "RFIB0121",
+  category: "Others",
+  level: "Easy",
+  hidden: false,
+  type: "Drag and Drop – Fill in the Blanks",
+  topic: "Sports · The FIFA World Cup",
+  minutes: 5,
+  warmup: {
+    questions: [
+      "Bạn có hay xem World Cup không? Bạn cổ vũ đội nào?",
+      "Theo bạn, World Cup diễn ra bao lâu một lần, và mỗi lần kéo dài bao lâu?"
+    ],
+    intro: "Đoạn văn nói về World Cup, giải bóng đá được xem nhiều nhất thế giới. Khi đọc, hãy để ý vì sao tác giả cho rằng World Cup không chỉ diễn ra 4 năm một lần."
+  },
+  passage: [
+    "You may think that the World Cup, like the Olympic Games, only occurs once every four years. It is the final rounds that take", {b:"1"},
+    "every four years, but the competition as a whole is an ongoing", {b:"2"},
+    ", since the qualifying rounds take place over the preceding three years. The final phase of the tournament now involves thirty-two teams competing over a four-week", {b:"3"},
+    "in a previously nominated", {b:"4"},
+    "nation. It has become the most widely-viewed sporting event in the world."
+  ],
+  words: ["event","home","host","last","period","place","time"],
+  answers: {"1":"place","2":"event","3":"period","4":"host"},
+  explain: {
+    "1": {
+      ctx: "It is the final rounds that take ___ every four years…",
+      grammar: [
+        "Sau động từ <b>take</b> cần <b>danh từ</b> tạo thành cụm cố định: <i>take place, take time, take home</i>."
+      ],
+      keep: ["place","time","home"],
+      vocab: [
+        "<b>take place</b> = diễn ra. Manh mối: câu sau dùng lại đúng cụm này (<i>the qualifying rounds take place over…</i>).",
+        "Bẫy <b>time</b>: <i>take time</i> = tốn thời gian. Là cụm có thật nhưng sai nghĩa ở đây."
+      ]
+    },
+    "2": {
+      ctx: "…but the competition as a whole is an ongoing ___, since the qualifying rounds take place over the preceding three years.",
+      grammar: [
+        "Sau <i>an ongoing</i> (mạo từ + tính từ) cần <b>danh từ đếm được số ít</b>: <i>event, period, place, time, host, home</i>."
+      ],
+      keep: ["event","period","place","time","host","home"],
+      vocab: [
+        "<b>an ongoing event</b> = một sự kiện diễn ra liên tục. Chủ ngữ là <i>the competition</i> (giải đấu), tức là một <i>event</i>.",
+        "<i>an ongoing period/time</i> không hợp: giải đấu không phải là \"một khoảng thời gian\"."
+      ]
+    },
+    "3": {
+      ctx: "…thirty-two teams competing over a four-week ___ in a previously nominated host nation.",
+      grammar: [
+        "Sau <i>a four-week</i> (tính từ ghép chỉ độ dài) cần <b>danh từ số ít chỉ thời gian</b>: <i>period, time</i>."
+      ],
+      keep: ["period","time","event"],
+      vocab: [
+        "<b>over a … period</b> = trong suốt một khoảng thời gian. <i>over a four-week period</i> = trong 4 tuần.",
+        "Bẫy <b>time</b>: <i>a four-week time</i> không tự nhiên; tiếng Anh nói <i>a four-week period</i> hoặc <i>in four weeks' time</i>."
+      ]
+    },
+    "4": {
+      ctx: "…in a previously nominated ___ nation.",
+      grammar: [
+        "Trước danh từ <i>nation</i> cần một <b>danh từ đóng vai trò tính từ</b>: <i>host, home</i>."
+      ],
+      keep: ["host","home"],
+      vocab: [
+        "<b>host nation</b> = nước chủ nhà, nước đăng cai. Manh mối: <i>previously nominated</i> (được chọn từ trước) → quốc gia được chọn để tổ chức giải.",
+        "Bẫy <b>home</b>: <i>home nation</i> = quê nhà của một đội hay vận động viên, không phải nước tổ chức giải."
+      ]
+    }
+  },
+  collocations: [
+    {a:"take", b:"place"},
+    {a:"an ongoing", b:"event"},
+    {a:"qualifying", b:"rounds"},
+    {a:"over a four-week", b:"period"},
+    {a:"host", b:"nation"},
+    {a:"widely-viewed", b:"event"}
+  ],
+  vocabulary: [
+    {term:"take place", type:"verb phrase", mean:"diễn ra", ex:"The meeting will take place next Monday."},
+    {term:"ongoing", type:"adjective", mean:"đang diễn ra, liên tục", ex:"The discussion is still ongoing."},
+    {term:"qualifying round", type:"noun", mean:"vòng loại", ex:"The team was knocked out in the qualifying rounds."},
+    {term:"preceding", type:"adjective", mean:"trước đó", ex:"Prices rose sharply in the preceding year."},
+    {term:"host nation", type:"noun", mean:"nước chủ nhà, nước đăng cai", ex:"France was the host nation of the 2024 Olympics."}
+  ]
+},
+{
+  code: "RFIB0126",
+  category: "Science",
+  level: "Medium",
+  hidden: false,
+  type: "Drag and Drop – Fill in the Blanks",
+  topic: "Health · Sleep and the pandemic",
+  minutes: 5,
+  warmup: {
+    questions: [
+      "Mỗi đêm bạn thường ngủ bao nhiêu tiếng? Điều gì hay làm bạn mất ngủ?",
+      "Trong thời gian giãn cách vì COVID-19, giờ giấc sinh hoạt của bạn đã thay đổi thế nào?"
+    ],
+    intro: "Đoạn văn nói về tình trạng thiếu ngủ ở các thành phố lớn và ảnh hưởng của đại dịch COVID-19. Khi đọc, hãy để ý những từ được lặp lại, vì chúng là manh mối cho ô trống."
+  },
+  passage: [
+    "Sleep", {b:"1"},
+    "is a global issue in all the major cities around the world where the amount of sleep is", {b:"2"},
+    "over decades. Now, the decrease is growing with the", {b:"3"},
+    "of the COVID-19 pandemic. Stress plays a major role in how we sleep. People are", {b:"4"},
+    "to have some kind of routines, and many people lost them during the pandemic and especially during lockdowns. People woke up and went to sleep at", {b:"5"},
+    "times, they ate at odd times, and all of that definitely affected their biological rhythms."
+  ],
+  words: ["decreasing","deprivation","deserved","lack","meant","odd","onslaught","weird"],
+  answers: {"1":"deprivation","2":"decreasing","3":"onslaught","4":"meant","5":"odd"},
+  explain: {
+    "1": {
+      ctx: "Sleep ___ is a global issue in all the major cities around the world…",
+      grammar: [
+        "<i>Sleep ___</i> là chủ ngữ của <i>is</i> → cần <b>danh từ</b> ghép với <i>sleep</i>: <i>deprivation, lack, onslaught</i>."
+      ],
+      keep: ["deprivation","lack","onslaught"],
+      vocab: [
+        "<b>sleep deprivation</b> = tình trạng thiếu ngủ. Cụm học thuật cố định.",
+        "Bẫy <b>lack</b>: cùng nghĩa \"thiếu\" nhưng tiếng Anh nói <i>lack of sleep</i>, không nói <i>sleep lack</i>."
+      ]
+    },
+    "2": {
+      ctx: "…where the amount of sleep is ___ over decades.",
+      grammar: [
+        "Sau <b>is</b> cần <b>V-ing</b> (thì tiếp diễn), tính từ hoặc V3: <i>decreasing, odd, weird, meant, deserved</i>."
+      ],
+      keep: ["decreasing","odd","weird","meant","deserved"],
+      vocab: [
+        "<b>is decreasing</b> = đang giảm dần. Manh mối: câu sau có <i>the decrease</i> (sự sụt giảm).",
+        "<i>is odd/weird over decades</i> không có nghĩa."
+      ]
+    },
+    "3": {
+      ctx: "Now, the decrease is growing with the ___ of the COVID-19 pandemic.",
+      grammar: [
+        "Giữa <b>the</b> và <b>of</b> cần <b>danh từ</b>: <i>onslaught, lack, deprivation</i>."
+      ],
+      keep: ["onslaught","lack","deprivation"],
+      vocab: [
+        "<b>the onslaught of</b> = sự ập đến dữ dội của (thường là điều tiêu cực): <i>the onslaught of the pandemic</i>.",
+        "<i>the lack of the pandemic</i> = sự thiếu vắng đại dịch → ngược nghĩa."
+      ]
+    },
+    "4": {
+      ctx: "People are ___ to have some kind of routines…",
+      grammar: [
+        "Cấu trúc <b>be + V3 + to V</b>: <i>meant, deserved</i>."
+      ],
+      keep: ["meant","deserved"],
+      vocab: [
+        "<b>be meant to</b> = vốn cần, lẽ ra phải. Con người vốn cần có nếp sinh hoạt (<i>routines</i>).",
+        "Bẫy <b>deserved</b>: <i>deserve</i> dùng ở dạng chủ động (<i>People deserve to have…</i>), không nói <i>be deserved to</i>."
+      ]
+    },
+    "5": {
+      ctx: "People woke up and went to sleep at ___ times, they ate at odd times…",
+      grammar: [
+        "Giữa <i>at</i> và danh từ <i>times</i> cần <b>tính từ</b>: <i>odd, weird</i>."
+      ],
+      keep: ["odd","weird"],
+      vocab: [
+        "<b>at odd times</b> = vào những giờ giấc thất thường. Manh mối: ngay sau có <i>they ate at odd times</i>, tác giả lặp lại cùng một từ trong cấu trúc song song.",
+        "Bẫy <b>weird</b>: nghĩa gần giống (kỳ quặc) nhưng mang sắc thái văn nói và không khớp với từ được lặp lại trong câu."
+      ]
+    }
+  },
+  collocations: [
+    {a:"sleep", b:"deprivation"},
+    {a:"global", b:"issue"},
+    {a:"the onslaught", b:"of"},
+    {a:"play a major", b:"role"},
+    {a:"be meant", b:"to"},
+    {a:"biological", b:"rhythms"}
+  ],
+  vocabulary: [
+    {term:"sleep deprivation", type:"noun", mean:"tình trạng thiếu ngủ", ex:"Sleep deprivation makes it hard to concentrate."},
+    {term:"onslaught", type:"noun", mean:"sự ập đến dữ dội", ex:"Shops prepared for the onslaught of holiday shoppers."},
+    {term:"be meant to", type:"phrase", mean:"vốn cần, lẽ ra phải", ex:"You are meant to wear a helmet on a motorbike."},
+    {term:"routine", type:"noun", mean:"nếp sinh hoạt, thói quen hằng ngày", ex:"A regular routine helps you sleep better."},
+    {term:"biological rhythm", type:"noun", mean:"nhịp sinh học", ex:"Night shifts can upset your biological rhythms."}
+  ]
+},
+{
   code: "RFIB0132",
   category: "Education",
   level: "Hard",
@@ -2869,6 +3053,104 @@ window.TESTS = [
     {term:"cut in", type:"phrasal verb", mean:"chen ngang, ngắt lời", ex:"Sorry to cut in, but I have a question."},
     {term:"converge on", type:"verb + prep", mean:"hội tụ về", ex:"Fans converged on the stadium."},
     {term:"tone", type:"noun", mean:"giọng điệu", ex:"I didn't like the tone of his email."}
+  ]
+},
+{
+  code: "RFIB0387",
+  category: "Science",
+  level: "Medium",
+  hidden: false,
+  type: "Drag and Drop – Fill in the Blanks",
+  topic: "Climate · Weather forecasting",
+  minutes: 5,
+  warmup: {
+    questions: [
+      "Bạn có hay xem dự báo thời tiết trước khi ra ngoài không? Dự báo đã bao giờ sai chưa?",
+      "Theo bạn, biến đổi khí hậu (climate change) đang làm thời tiết thay đổi thế nào?"
+    ],
+    intro: "Đoạn văn nói về ảnh hưởng của biến đổi khí hậu đến việc dự báo thời tiết. Word box bài này toàn từ nhỏ và cụm cố định, nên khi đọc hãy nhìn kỹ các từ đứng ngay trước và sau mỗi ô trống."
+  },
+  passage: [
+    "All kinds of predictions may be about", {b:"1"},
+    "get even more difficult", {b:"2"},
+    "to climate change. Though no one is sure", {b:"3"},
+    "what its effects will be, it seems that extreme weather conditions,", {b:"4"},
+    "storms and hurricanes, are", {b:"5"},
+    "become more common. Such events have far-reaching effects on distant weather systems, making general forecasting much harder."
+  ],
+  words: ["such as","to","likely to","thanks","exactly","rarely","probably"],
+  answers: {"1":"to","2":"thanks","3":"exactly","4":"such as","5":"likely to"},
+  explain: {
+    "1": {
+      ctx: "All kinds of predictions may be about ___ get even more difficult…",
+      grammar: [
+        "Trước động từ nguyên thể <i>get</i> cần từ có thể đứng trước động từ: <i>to, likely to, probably, rarely</i>."
+      ],
+      keep: ["to","likely to","probably","rarely"],
+      vocab: [
+        "<b>be about to + V</b> = sắp sửa. Dự đoán (về thời tiết) sắp trở nên khó hơn nữa.",
+        "Bẫy <b>likely to</b>: <i>be about likely to get</i> không có nghĩa, hai cấu trúc không ghép được với nhau."
+      ]
+    },
+    "2": {
+      ctx: "…get even more difficult ___ to climate change.",
+      grammar: [
+        "Trước <i>to</i> + danh từ <i>climate change</i> cần từ tạo thành giới từ ghép <b>___ to</b>: <i>thanks</i>."
+      ],
+      keep: ["thanks"],
+      vocab: [
+        "<b>thanks to</b> = do, vì (because of). Ở đây mang giọng hơi mỉa mai: do biến đổi khí hậu mà dự báo khó hơn.",
+        "Đừng nhầm với <i>thank you</i>: <i>thanks to</i> + danh từ chỉ nguyên nhân."
+      ]
+    },
+    "3": {
+      ctx: "Though no one is sure ___ what its effects will be…",
+      grammar: [
+        "Trước từ để hỏi <i>what</i> cần <b>trạng từ</b>: <i>exactly, probably, rarely</i>."
+      ],
+      keep: ["exactly","probably","rarely"],
+      vocab: [
+        "<b>exactly what</b> = chính xác là cái gì. <i>no one is sure exactly what…</i> = không ai biết chắc chính xác…",
+        "<i>rarely</i> (hiếm khi) sai nghĩa; <i>probably what</i> mâu thuẫn với <i>no one is sure</i>."
+      ]
+    },
+    "4": {
+      ctx: "…extreme weather conditions, ___ storms and hurricanes, are…",
+      grammar: [
+        "Trước một danh sách ví dụ (<i>storms and hurricanes</i>) cần cụm giới thiệu ví dụ: <i>such as</i>."
+      ],
+      keep: ["such as"],
+      vocab: [
+        "<b>such as</b> = ví dụ như. Đứng giữa hai dấu phẩy, giới thiệu ví dụ cho <i>extreme weather conditions</i>."
+      ]
+    },
+    "5": {
+      ctx: "…storms and hurricanes, are ___ become more common.",
+      grammar: [
+        "Sau <i>are</i>, trước động từ nguyên thể <i>become</i> cần cấu trúc <b>be ___ + V</b>: <i>likely to, to</i>.",
+        "<i>are probably become</i> sai ngữ pháp vì sau <i>are</i> không thể là động từ nguyên thể."
+      ],
+      keep: ["likely to","to"],
+      vocab: [
+        "<b>be likely to + V</b> = có khả năng sẽ. Thời tiết cực đoan có khả năng sẽ phổ biến hơn.",
+        "Bẫy <b>probably</b>: cùng nghĩa \"có lẽ\" nhưng phải nói <i>will probably become</i>."
+      ]
+    }
+  },
+  collocations: [
+    {a:"be about", b:"to"},
+    {a:"thanks to", b:"climate change"},
+    {a:"extreme", b:"weather"},
+    {a:"be likely", b:"to"},
+    {a:"far-reaching", b:"effects"},
+    {a:"weather", b:"forecasting"}
+  ],
+  vocabulary: [
+    {term:"be about to", type:"phrase", mean:"sắp sửa", ex:"The film is about to start."},
+    {term:"thanks to", type:"preposition", mean:"nhờ có, do", ex:"Thanks to the rain, the match was cancelled."},
+    {term:"extreme weather", type:"noun phrase", mean:"thời tiết cực đoan", ex:"Extreme weather is becoming more common."},
+    {term:"be likely to", type:"phrase", mean:"có khả năng sẽ", ex:"It is likely to rain tomorrow."},
+    {term:"far-reaching", type:"adjective", mean:"sâu rộng", ex:"The new law will have far-reaching effects."}
   ]
 }
 ];
