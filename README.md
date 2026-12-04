@@ -7,4 +7,6 @@ Web luyện Reading tiếng Anh. *Designed by Le Bao Chau.*
   - `group`: nhóm hiện trên trang chủ
   - `hidden: true`: ẩn bài khỏi trang chủ (vẫn mở được bằng link `#MÃBÀI`)
 
-Link từng bài: `https://<tên-site>.netlify.app/#RFIB0001`
+Trang web (GitHub Pages): https://lebaochau231hanu-cmyk.github.io/chau-readinglab/
+
+Link từng bài: `https://lebaochau231hanu-cmyk.github.io/chau-readinglab/#RFIB0001`
