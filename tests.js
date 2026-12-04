@@ -1,8 +1,9 @@
 /* =========================================================
-   CHAU'S READING LAB · NGÂN HÀNG BÀI
+   CHAU'S PTE LAB · NGÂN HÀNG BÀI
    - Thứ tự các bài trong file này = thứ tự hiện trên trang chủ.
    - category: "Money" | "Education" | "Science" | "Others"  → hộp chủ đề trên trang chủ
    - level: "Easy" | "Medium" | "Hard"
+   - skill: "listening" → đưa bài vào folder Listening (không ghi = Reading)
    - hidden: true  → ẩn bài khỏi trang chủ (vẫn mở được bằng link #MÃBÀI).
    ========================================================= */
 /* =========================================================
