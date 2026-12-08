@@ -2860,6 +2860,92 @@ window.TESTS = [
   ]
 },
 {
+  code: "RFIB0122",
+  category: "Science",
+  level: "Easy",
+  hidden: false,
+  type: "Drag and Drop – Fill in the Blanks",
+  topic: "Weather · Wind",
+  minutes: 4,
+  warmup: {
+    questions: [
+      "Bạn đã bao giờ phải huỷ kế hoạch (chuyến bay, chuyến đi biển, buổi chạy bộ) vì gió quá mạnh chưa?",
+      "Khi có bão, bạn thường xem dự báo thời tiết ở đâu? Bạn chú ý thông tin gì nhất (cấp gió, hướng đi, lượng mưa…)?"
+    ],
+    intro: "Đoạn văn giới thiệu kiến thức cơ bản về gió: tốc độ, ảnh hưởng đến cơ thể và cách đo sức gió. Khi đọc, hãy để ý các cụm cố định quanh ô trống (as … as, miles per …, need to …)."
+  },
+  passage: [
+    "Wind is air moving around. Some winds can move as fast", {b:"1"},
+    "a racing car, over 100 miles per", {b:"2"},
+    ". Winds can travel around the world. Wind can make you feel cold because you lose heat from your body", {b:"3"},
+    "when it is windy. Weather forecasters need", {b:"4"},
+    "know the speed and direction of the wind. The strength of wind is measured using the Beaufort scale from wind force 0 when there is no wind, to wind force 12 which can damage houses and buildings and is called hurricane force."
+  ],
+  words: ["hour","as","second","more","slower","with","to","faster"],
+  answers: {"1":"as","2":"hour","3":"faster","4":"to"},
+  explain: {
+    "1": {
+      ctx: "Some winds can move as fast ___ a racing car…",
+      grammar: [
+        "So sánh bằng: <b>as + tính từ/trạng từ + as</b>. Trước danh từ <i>a racing car</i> cần từ nối của phép so sánh: <i>as, with, to</i>."
+      ],
+      keep: ["as","with","to"],
+      vocab: [
+        "<b>as fast as</b> = nhanh bằng. Chữ <i>as</i> đầu tiên đã có sẵn trong câu, nên ô trống là <i>as</i> thứ hai.",
+        "<i>as fast with / as fast to</i> không phải cấu trúc đúng."
+      ]
+    },
+    "2": {
+      ctx: "…over 100 miles per ___.",
+      grammar: [
+        "Sau <b>per</b> (mỗi) cần <b>danh từ số ít chỉ đơn vị thời gian</b>: <i>hour, second</i>."
+      ],
+      keep: ["hour","second"],
+      vocab: [
+        "<b>miles per hour (mph)</b> = dặm một giờ, đơn vị tốc độ quen thuộc của xe hơi.",
+        "Bẫy <b>second</b>: <i>100 miles per second</i> đúng ngữ pháp nhưng phi lý (nhanh hơn cả tên lửa); xe đua chạy khoảng 100–200 dặm một giờ."
+      ]
+    },
+    "3": {
+      ctx: "…you lose heat from your body ___ when it is windy.",
+      grammar: [
+        "Sau <i>lose heat from your body</i> cần <b>trạng từ so sánh</b> bổ nghĩa cho động từ <i>lose</i>: <i>faster, slower, more</i>."
+      ],
+      keep: ["faster","slower","more"],
+      vocab: [
+        "<b>lose heat faster</b> = mất nhiệt nhanh hơn. Manh mối: vế trước là <i>make you feel cold</i> → gió làm cơ thể mất nhiệt nhanh hơn.",
+        "Bẫy <b>slower</b>: đúng ngữ pháp nhưng ngược nghĩa (mất nhiệt chậm hơn thì sẽ thấy ấm hơn)."
+      ]
+    },
+    "4": {
+      ctx: "Weather forecasters need ___ know the speed and direction of the wind.",
+      grammar: [
+        "Cấu trúc <b>need + to + V</b>: trước động từ nguyên thể <i>know</i> cần <i>to</i>."
+      ],
+      keep: ["to"],
+      vocab: [
+        "<b>need to know</b> = cần biết. Nhà dự báo thời tiết cần biết tốc độ và hướng gió.",
+        "<i>need more know</i> hay <i>need with know</i> đều sai ngữ pháp."
+      ]
+    }
+  },
+  collocations: [
+    {a:"as fast", b:"as"},
+    {a:"miles per", b:"hour"},
+    {a:"lose heat", b:"faster"},
+    {a:"need", b:"to know"},
+    {a:"speed and", b:"direction"},
+    {a:"hurricane", b:"force"}
+  ],
+  vocabulary: [
+    {term:"as fast as", type:"phrase", mean:"nhanh bằng", ex:"The new train can go as fast as a plane on short routes."},
+    {term:"per", type:"preposition", mean:"mỗi, trên mỗi", ex:"The speed limit here is 50 kilometres per hour."},
+    {term:"weather forecaster", type:"noun", mean:"người dự báo thời tiết", ex:"Weather forecasters warned people about the storm."},
+    {term:"direction", type:"noun", mean:"hướng", ex:"The wind suddenly changed direction."},
+    {term:"measure", type:"verb", mean:"đo", ex:"Wind strength is measured on the Beaufort scale."}
+  ]
+},
+{
   code: "RFIB0126",
   category: "Science",
   level: "Medium",
