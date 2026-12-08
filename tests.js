@@ -2946,6 +2946,104 @@ window.TESTS = [
   ]
 },
 {
+  code: "RFIB0124",
+  category: "Education",
+  level: "Medium",
+  hidden: false,
+  type: "Drag and Drop – Fill in the Blanks",
+  topic: "Education · Preschool in Australia",
+  minutes: 5,
+  warmup: {
+    questions: [
+      "Theo bạn, trẻ nên bắt đầu đi học (mẫu giáo) từ mấy tuổi? Đi học sớm có thực sự tạo khác biệt không?",
+      "Những yếu tố nào trong gia đình (thu nhập, công việc của bố mẹ…) có thể ảnh hưởng đến việc học của một đứa trẻ?"
+    ],
+    intro: "Đoạn văn là một báo cáo về giáo dục mầm non ở Úc: những bất lợi trẻ gặp phải từ nhỏ và vai trò của trường mẫu giáo. Khi đọc, hãy để ý các collocation học thuật quanh ô trống (have an impact on, a barrier to…)."
+  },
+  passage: [
+    "Disadvantage in early childhood poses multiple risks to children’s development. Factors such as low socioeconomic status, long-term unemployment of parents, and social isolation may have lasting", {b:"1"},
+    "on a child’s chance of reaching their full potential. Whilst not eliminating disadvantage, preschool education can help to", {b:"2"},
+    "the effects of these risk factors and can provide children with a better start to school. However, some of these factors may also be", {b:"3"},
+    "to preschool attendance for groups that would benefit most from preschool education. In Australia, the early years of children’s education is the responsibility of many government and non-government agencies and it occurs in a range of settings. Preschool is aimed at children around four years of age to", {b:"4"},
+    "them for compulsory schooling from the age of six years. In most states and territories, children can start full-time schooling at five years of age, when they enrol in a kindergarten or preparatory year. In 2001, just over half of five-year olds (57%) were at school with about a third (34%) attending preschool. While in some states and territories children can", {b:"5"},
+    "preschool before they turn four, participation rates for three-year olds are much lower than four-year olds (24% compared with 56% for four-year olds in 2001). The preschool participation rate of four-year olds in 2001 (56%) was similar to the rate in 1991 (58%)."
+  ],
+  words: ["significance","commence","barriers","prevent","impacts","enhance","lessen","prepare","support"],
+  answers: {"1":"impacts","2":"lessen","3":"barriers","4":"prepare","5":"commence"},
+  explain: {
+    "1": {
+      ctx: "…may have lasting ___ on a child’s chance of reaching their full potential.",
+      grammar: [
+        "Sau tính từ <i>lasting</i> và trước giới từ <i>on</i> cần <b>danh từ</b>: <i>impacts, significance, barriers, support</i>."
+      ],
+      keep: ["impacts","significance","barriers","support"],
+      vocab: [
+        "<b>have a lasting impact on</b> = có tác động lâu dài đến. Collocation học thuật rất hay gặp.",
+        "Bẫy <b>significance</b>: không đi với <i>on</i> (nói <i>the significance of</i>)."
+      ]
+    },
+    "2": {
+      ctx: "Whilst not eliminating disadvantage, preschool education can help to ___ the effects of these risk factors…",
+      grammar: [
+        "Sau <b>help to</b> cần <b>động từ nguyên thể</b>: <i>lessen, prevent, enhance, support, prepare, commence</i>."
+      ],
+      keep: ["lessen","prevent","enhance","support","prepare","commence"],
+      vocab: [
+        "<b>lessen the effects</b> = làm giảm bớt tác động. Manh mối: <i>Whilst not eliminating</i> (dù không xoá bỏ hoàn toàn) → chỉ giảm bớt.",
+        "Bẫy <b>enhance</b>: tăng cường tác động của các yếu tố rủi ro → ngược nghĩa. <i>prevent</i> quá mạnh, mâu thuẫn với <i>not eliminating</i>."
+      ]
+    },
+    "3": {
+      ctx: "However, some of these factors may also be ___ to preschool attendance…",
+      grammar: [
+        "Sau <i>be</i>, trước <i>to</i> + danh từ cần <b>danh từ số nhiều</b>: <i>barriers, impacts</i>."
+      ],
+      keep: ["barriers","impacts","support"],
+      vocab: [
+        "<b>a barrier to</b> = rào cản đối với. Manh mối: <i>However</i> báo hiệu ý ngược lại – các yếu tố này cản trở việc đi học.",
+        "<i>impacts to</i> không phải collocation đúng (nói <i>impacts on</i>)."
+      ]
+    },
+    "4": {
+      ctx: "Preschool is aimed at children around four years of age to ___ them for compulsory schooling…",
+      grammar: [
+        "Sau <b>to</b> (chỉ mục đích) cần <b>động từ nguyên thể</b> có tân ngữ <i>them</i>: <i>prepare, support</i>."
+      ],
+      keep: ["prepare","support","enhance"],
+      vocab: [
+        "<b>prepare somebody for something</b> = chuẩn bị cho ai để làm gì. Mẫu giáo chuẩn bị cho trẻ vào tiểu học.",
+        "<i>support them for</i> không tự nhiên; <i>support</i> không đi với <i>for</i> theo nghĩa này."
+      ]
+    },
+    "5": {
+      ctx: "While in some states and territories children can ___ preschool before they turn four…",
+      grammar: [
+        "Sau <b>can</b> cần <b>động từ nguyên thể</b>, tân ngữ là <i>preschool</i>: <i>commence, enhance, support, prevent</i>."
+      ],
+      keep: ["commence","enhance","support","prevent"],
+      vocab: [
+        "<b>commence preschool</b> = bắt đầu đi mẫu giáo (commence = start, trang trọng hơn).",
+        "Manh mối: <i>before they turn four</i> (trước 4 tuổi) → nói về thời điểm bắt đầu đi học."
+      ]
+    }
+  },
+  collocations: [
+    {a:"have a lasting", b:"impact on"},
+    {a:"reach their full", b:"potential"},
+    {a:"lessen", b:"the effects"},
+    {a:"a barrier", b:"to"},
+    {a:"prepare somebody", b:"for"},
+    {a:"participation", b:"rate"}
+  ],
+  vocabulary: [
+    {term:"disadvantage", type:"noun", mean:"sự thiệt thòi, bất lợi", ex:"Children from poor families often face disadvantage at school."},
+    {term:"socioeconomic status", type:"noun phrase", mean:"địa vị kinh tế – xã hội", ex:"Socioeconomic status can affect a child's health and education."},
+    {term:"lessen", type:"verb", mean:"làm giảm bớt", ex:"Regular exercise can lessen the effects of stress."},
+    {term:"barrier", type:"noun", mean:"rào cản", ex:"High fees are a barrier to higher education."},
+    {term:"commence", type:"verb", mean:"bắt đầu (trang trọng)", ex:"The course will commence in September."}
+  ]
+},
+{
   code: "RFIB0126",
   category: "Science",
   level: "Medium",
