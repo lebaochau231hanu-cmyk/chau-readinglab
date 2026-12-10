@@ -154,6 +154,10 @@ mark.uh{color:inherit;border-radius:3px;padding:1px 0;cursor:pointer}
 
 /* Questions */
 .mtabs{display:none}
+.modes{display:flex;width:fit-content;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;margin-top:14px}
+.modes button{border:0;background:none;border-radius:999px;padding:8px 22px;font-weight:700;font-size:15px;cursor:pointer;color:inherit}
+.modes button.on{background:var(--green);color:#fff}
+.modes button:disabled{opacity:.45;cursor:not-allowed}
 .qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 .qsec{border-top:1px solid var(--line);padding:20px 0 6px;display:flex;flex-direction:column;gap:12px}
 .qsec:first-of-type{border-top:0;padding-top:6px}
@@ -628,11 +632,6 @@ function route() {
 window.addEventListener("hashchange", route);
 
 /* ---------------- Home ---------------- */
-const TYPES = [
-  ["auto", "Auto (IELTS mix)"], ["tfng", "True / False / Not Given"], ["headings", "Matching headings"], ["match_info", "Matching information"],
-  ["match_features", "Matching features"], ["endings", "Sentence endings"], ["mcq", "Multiple choice"], ["summary", "Summary completion"],
-  ["summary_bank", "Summary (word box)"], ["notes", "Note completion"], ["sentence", "Sentence completion"], ["short", "Short answers"]
-];
 function renderHome() {
   view = null;
   updatePills();
@@ -653,16 +652,7 @@ function renderHome() {
       <button class="btn btn-green" type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6M7 13h10M15 9h2"/></svg>Read now</button>
     </form>
     <div class="bm-tip"><b>Most reliable for any site, even with a paywall:</b> open the article in your browser, then press the <b>Send to Reading LAB</b> bookmark. The page sends exactly the text you can see. <button class="link" type="button" id="bmBtn">Get the button →</button></div>
-    <details class="opts">
-      <summary>Test options</summary>
-      <div class="opts-in">
-        <div><b>Question types</b> <span style="color:var(--muted)">(choose up to 3, or keep Auto)</span></div>
-        <div class="types" id="types">${TYPES.map(([k, n]) => `<label><input type="checkbox" value="${k}" ${k === "auto" ? "checked" : ""}> ${n}</label>`).join("")}</div>
-        <div class="row"><label>Number of questions <select id="qCount"><option>10</option><option selected>13</option><option>14</option></select></label>
-          <label><input type="checkbox" id="trim"> Trim long articles to IELTS length (about 850 words)</label></div>
-        <div><button class="link" type="button" id="pasteText">No link? Paste the article text instead →</button></div>
-      </div>
-    </details>
+    <div style="margin-top:10px"><button class="link" type="button" id="pasteText">No link? Paste the article text instead →</button></div>
     <div class="progress" id="prog" hidden></div>
   </section>
   <section class="lib-sec">
@@ -679,12 +669,6 @@ function renderHome() {
     </div>
   </section></div>`;
 
-  const types = $("#types");
-  types.onchange = e => {
-    const boxes = [...types.querySelectorAll("input")], auto = boxes[0];
-    if (e.target === auto && auto.checked) boxes.slice(1).forEach(b => b.checked = false);
-    else if (e.target !== auto) { auto.checked = !boxes.slice(1).some(b => b.checked); const on = boxes.slice(1).filter(b => b.checked); if (on.length > 3) { e.target.checked = false; toast("Choose up to 3 types."); } }
-  };
   $("#pasteBtn").onclick = async () => { try { $("#urlIn").value = (await navigator.clipboard.readText()).trim(); $("#urlIn").focus(); } catch (e) { toast("Your browser blocked the clipboard. Press Ctrl+V in the box instead."); $("#urlIn").focus(); } };
   $("#urlForm").onsubmit = e => { e.preventDefault(); importUrl($("#urlIn").value.trim()); };
   $("#pasteText").onclick = () => pasteTextDialog("");
@@ -700,9 +684,10 @@ async function renderLibrary() {
   if (!$("#lib")) return;
   $("#libCount").textContent = items.length ? items.length + " saved" : "";
   if (!items.length) { box.innerHTML = `<div class="empty">No articles yet. Paste a link above to make your first test.</div>`; return; }
-  const teacher = isTeacher();
+  const teacher = isTeacher(), idx = await loadHandIndex();
+  if (!$("#lib")) return;
   box.innerHTML = items.map(t => {
-    const st = t.local ? ["b-local", "This device"] : t.status === "Ready" ? ["b-ready", "Test ready"] : t.status === "AI error" ? ["b-err", "No questions"] : ["b-wait", "Article only"];
+    const st = t.local ? ["b-local", "This device"] : findHand(idx, t) ? ["b-ready", "Test ready"] : ["b-wait", "Article only"];
     const date = t.created ? new Date(t.created).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
     return `<div class="lib-row">
       <a class="lib-main" href="#t=${encodeURIComponent(t.id)}" style="text-decoration:none;color:inherit">
@@ -727,17 +712,6 @@ function confirmDelete(id, after) {
       m.close(); toast("Deleted."); after && after();
     } catch (e) { toast(e.message === "PIN" ? "Teacher PIN needed." : "Could not delete: " + e.message); }
   };
-}
-function chosenPlan() {
-  const on = [...$$("#types input:checked")].map(b => b.value).filter(v => v !== "auto");
-  const total = +($("#qCount") ? $("#qCount").value : 13);
-  if (!on.length) return total === 13 ? [] : autoPlan(total);
-  const base = Math.floor(total / on.length), extra = total % on.length;
-  return on.map((t, i) => ({ type: t, count: base + (i < extra ? 1 : 0) }));
-}
-function autoPlan(total) {
-  const a = Math.round(total * 5 / 13), b = Math.round(total * 5 / 13);
-  return [{ type: "match_info", count: a }, { type: "tfng", count: b }, { type: "summary", count: total - a - b }];
 }
 function progress(lines) {
   const p = $("#prog"); if (!p) return;
@@ -783,7 +757,7 @@ function pasteTextDialog(url) {
   };
 }
 async function buildAndSave(a, say, steps) {
-  const trim = $("#trim") && $("#trim").checked;
+  const trim = false;
   const paras = shapeParagraphs(a.blocks, trim);
   const d = { v: 1, url: a.url, title: a.title || "Untitled article", byline: a.byline || "", source: a.source || "", archived: a.archived || "", warn: a.warn || "", paras, words: wc(paras.map(p => p.sents.join(" ")).join(" ")), created: new Date().toISOString() };
   const old = await findSaved(d.url);
@@ -792,36 +766,58 @@ async function buildAndSave(a, say, steps) {
   const id = await saveTest(d);
   forgetLocalCopies(d.url, API_URL ? "" : id);
   d.id = id;
-  const plan = chosenPlan();
   location.hash = "t=" + encodeURIComponent(id);
-  if (API_URL) generateFor(id, plan);
 }
-const generating = {};
-// auto = true: started by opening an article that has no questions yet (works for students too, no PIN)
-async function generateFor(id, plan, auto) {
-  if (generating[id]) return;
-  generating[id] = true;
-  if (view && view.d.id === id) renderArticle();
+/* ---------------- Hand-written tests (ielts-tests/*.json in this repo) ----------------
+   Questions are written by hand for each article and matched to the saved article by its link (or title).
+   Inside a test file: an evidence entry is a short quote from the sentence; "{{P:some words}}" becomes the
+   letter of the paragraph that contains those words, and "{{LAST}}" the last paragraph letter. */
+let handIndex = null;
+async function loadHandIndex() {
+  if (handIndex) return handIndex;
+  try { const r = await fetch("ielts-tests/index.json", { cache: "no-store" }); handIndex = r.ok ? await r.json() : []; } catch (e) { handIndex = []; }
+  return handIndex;
+}
+const normTxt = t => String(t || "").toLowerCase().replace(/[‘’“”"'`]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+function findHand(idx, d) {
+  const k = urlKey(d.url || ""), t = normTxt(d.title);
+  return idx.find(e => (k && e.url && urlKey(e.url) === k)) || idx.find(e => t && normTxt(e.title) === t);
+}
+function quoteToSentence(d, q) {
+  const n = normTxt(q); if (!n) return "";
+  let best = "", bestScore = 0;
+  const qw = n.split(" ");
+  d.paras.forEach(p => p.sents.forEach((s, i) => {
+    const ns = normTxt(s), id = p.label + (i + 1);
+    if (ns.includes(n)) { if (bestScore < 2) { best = id; bestScore = 2; } return; }
+    const sw = new Set(ns.split(" ")), hit = qw.filter(w => sw.has(w)).length / qw.length;
+    if (hit > bestScore && hit >= 0.6) { best = id; bestScore = hit; }
+  }));
+  return best;
+}
+function resolveHand(d, h) {
+  const last = d.paras[d.paras.length - 1].label;
+  const sub = t => typeof t !== "string" ? t : t.replace(/\{\{LAST\}\}/g, last).replace(/\{\{P:([^}]+)\}\}/g, (m, q) => (quoteToSentence(d, q) || "?").charAt(0));
+  const deep = o => Array.isArray(o) ? o.map(deep) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, k === "evidence" ? v : deep(v)])) : sub(o);
+  const sections = deep(h.sections || []);
+  let total = 0;
+  sections.forEach(s => (s.items || []).forEach(it => {
+    total++;
+    it.evidence = (it.evidence || []).map(e => /^[A-Z]\d+$/.test(e) ? e : quoteToSentence(d, e)).filter(Boolean);
+  }));
+  return { sections, total, made: h.made || "", hand: true };
+}
+async function attachHandTest(d) {
+  delete d.test; delete d.summary; // only hand-written questions are used (no AI)
+  const idx = await loadHandIndex(), e = findHand(idx, d);
+  if (!e) return;
   try {
-    let j = auto ? await api("autogen", { id }) : await api("generate", { id, plan }, true);
-    if (j.busy) j = await waitForQuestions(id);
-    if (j.test && view && view.d.id === id) { view.d = j.test; }
-    const n = j.test && j.test.test ? j.test.test.total : 0;
-    if (!j.ok) { if (!auto || isTeacher()) toast("The AI could not write questions: " + (j.error || "unknown error")); }
-    else if (!auto) toast(n && n < 10 ? `Only ${n} questions were written. Press “Write new questions” to try again.` : `IELTS questions are ready (${n}).`);
-  } catch (e) { if (!auto || isTeacher()) toast(e.message === "PIN" ? "Teacher PIN needed." : "Could not write questions: " + e.message); }
-  delete generating[id];
-  if (view && view.d.id === id) renderArticle();
+    const r = await fetch("ielts-tests/" + e.file, { cache: "no-store" }); if (!r.ok) return;
+    const h = await r.json();
+    d.test = resolveHand(d, h);
+    if (h.summary) d.summary = h.summary;
+  } catch (err) { console.warn("Hand-written test could not be loaded", err); }
 }
-// Someone else is already writing the questions: check the saved article every 15 s (up to 6 minutes)
-async function waitForQuestions(id) {
-  for (let i = 0; i < 24; i++) {
-    await new Promise(r => setTimeout(r, 15000));
-    try { const j = await api("get", { id }); if (j.ok && j.test.test && j.test.test.sections && j.test.test.sections.length) return { ok: true, test: j.test }; } catch (e) {}
-  }
-  return { ok: false, error: "Timed out while waiting for the questions." };
-}
-const needsQuestions = d => API_URL && !String(d.id).startsWith("local-") && !(d.test && d.test.sections && d.test.total >= 10);
 
 /* ---------------- Article view ---------------- */
 const PKEY = id => "crl-ielts-p-" + id;
@@ -834,12 +830,13 @@ async function openArticle(id) {
     app.innerHTML = `<div class="wrap"><div class="empty">This article could not be found. It may have been deleted, or the link is incomplete.<br><br><a class="btn btn-soft" href="#">← All articles</a></div></div>`;
     return;
   }
+  await attachHandTest(d);
   const p = Object.assign(blankProgress(), LS.get(PKEY(id), {}));
+  if (p.phase !== "ready" && p.phase !== "read") p.phase = p.readMs ? "read" : "ready"; // always open on Read
   view = { d, p, showEv: false, mtab: "p" };
   loadServerInfo();
   renderArticle();
   window.scrollTo({ top: 0 });
-  if (needsQuestions(d)) generateFor(id, [], true);
 }
 const saveP = () => view && LS.set(PKEY(view.d.id), view.p);
 const hasTest = () => view && view.d.test && view.d.test.sections && view.d.test.sections.length;
@@ -883,12 +880,11 @@ function renderArticle() {
     <h1>${esc(d.title)}</h1>
     <div class="art-meta">${d.source ? `<span>${esc(d.source)}</span>` : ""}${d.byline ? `<span>${esc(d.byline)}</span>` : ""}<span>${d.words} words</span><span>${d.paras.length} paragraphs (A–${d.paras[d.paras.length - 1].label})</span><span>about ${minutes} min to read</span>
       ${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">Original article ↗</a>` : ""}</div>
+    <div class="modes" role="tablist"><button id="modeRead" class="${/ready|reading|read/.test(p.phase) && p.phase !== "test" ? "on" : ""}">📖 Read</button><button id="modeTest" class="${p.phase === "test" || p.phase === "done" ? "on" : ""}" ${hasTest() ? "" : 'disabled title="The questions for this article are not ready yet."'}>📝 Test${hasTest() ? "" : " (coming soon)"}</button></div>
     ${teacher ? `<div class="teacher-bar"><b>Teacher</b>
       ${d.id.startsWith("local-") ? `<span>Saved on this device only.</span>` : `<button class="btn btn-line btn-sm" id="tCopy">Copy student link</button>`}
-      ${API_URL ? `<button class="btn btn-line btn-sm" id="tRegen" ${generating[d.id] ? "disabled" : ""}>${hasTest() ? "Write new questions" : "Write questions"}</button>` : ""}
       <button class="btn btn-line btn-sm" id="tReset">Reset my progress</button>
       <button class="btn btn-danger btn-sm" id="tDel">Delete</button></div>
-    ${d.test && d.test.total && d.test.total < 10 && !generating[d.id] ? `<div class="warn-inline">Only <b>${d.test.total} questions</b> were written for this article${d.test.warnings && d.test.warnings.length ? " (" + esc(d.test.warnings[0]) + ")" : ""}. Press <b>Write new questions</b> for a full set of 13.</div>` : ""}
     ${d.warn ? `<div class="warn-inline"><b>Check this article:</b> ${esc(d.warn)} To get the full text, open the original article in your browser and press <b>Send to Reading LAB</b> (<button class="link" id="tBm" type="button">get the button</button>), then delete this copy.</div>` : ""}` : ""}
   </div>`;
 
@@ -922,7 +918,7 @@ function renderArticle() {
 function readDoneHTML() {
   const { d, p } = view;
   const wpm = p.readMs ? Math.round(d.words / (p.readMs / 60000)) : 0;
-  const ready = hasTest(), busy = generating[d.id];
+  const ready = hasTest(), busy = false;
   return `<div class="donebar">
     ${p.readMs ? `<div class="big">Your reading time is ${fmtLong(p.readMs)}.</div><div>That is about <b>${wpm} words per minute</b> for ${d.words} words.</div>` : `<div class="big">Reading skipped.</div>`}
     <div class="row">
@@ -930,7 +926,7 @@ function readDoneHTML() {
       <button class="btn btn-line" id="showSum" ${d.summary ? "" : "disabled"}>English summary</button>
       <button class="btn btn-line" id="readAgain">Read again</button>
     </div>
-    ${!ready ? `<div class="warn-inline">${busy ? '<span class="spin" style="display:inline-block;vertical-align:-3px"></span> Writing IELTS questions and the summary… this takes about 1 minute. You can keep this page open.' : API_URL ? (d.genError ? "The questions could not be written (" + esc(d.genError) + "). Reload the page to try again." : "The questions for this article are not ready yet. Reload the page in a minute.") : "AI questions need the Google Sheet connection (see the README)."}</div>` : ""}
+    ${!ready ? `<div class="warn-inline">${busy ? '' : "The IELTS questions for this article are not ready yet. Your teacher will add them soon."}</div>` : ""}
   </div>`;
 }
 function hlPanelHTML() {
@@ -944,9 +940,19 @@ function bindArticle() {
   const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
   on("#tCopy", () => copy(studentLink(d.id)));
   on("#tBm", bookmarkletDialog);
-  on("#tRegen", async () => { if (!(await ensureTeacher())) return; generateFor(d.id, []); });
   on("#tReset", () => { view.p = blankProgress(); saveP(); stopTimers(); renderArticle(); });
   on("#tDel", () => confirmDelete(d.id, () => { location.hash = ""; }));
+  on("#modeRead", () => {
+    if (p.phase === "test") p.testMs = Date.now() - p.testStart;
+    if (/^(test|done)$/.test(p.phase)) { stopTimers(); p.phase = p.readMs ? "read" : "ready"; saveP(); renderArticle(); }
+  });
+  on("#modeTest", () => {
+    if (!hasTest() || /^(test|done)$/.test(p.phase)) return;
+    if (p.phase === "reading") { p.readMs = Date.now() - p.readStart; stopTimers(); }
+    if (p.submitted) p.phase = "done";
+    else { p.phase = "test"; p.testStart = Date.now() - (Object.keys(p.answers).length ? (p.testMs || 0) : 0); }
+    saveP(); renderArticle(); window.scrollTo({ top: 0 });
+  });
   on("#startRead", () => { p.phase = "reading"; p.readStart = Date.now(); p.readMs = 0; saveP(); renderArticle(); });
   on("#skipRead", () => { p.phase = "read"; p.readMs = 0; saveP(); renderArticle(); });
   on("#finishRead", () => { p.readMs = Date.now() - p.readStart; p.phase = "read"; saveP(); stopTimers(); renderArticle(); window.scrollTo({ top: 0, behavior: "smooth" }); });
