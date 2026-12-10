@@ -815,7 +815,10 @@ async function attachHandTest(d) {
     const r = await fetch("ielts-tests/" + e.file, { cache: "no-store" }); if (!r.ok) return;
     const h = await r.json();
     d.test = resolveHand(d, h);
-    if (h.summary) d.summary = h.summary;
+    if (h.summary) {
+      d.summary = h.summary;
+      (d.summary.vocab || []).forEach(v => { if (v.example && !/^[A-Z]\d+$/.test(v.example)) v.example = quoteToSentence(d, v.example) || ""; });
+    }
   } catch (err) { console.warn("Hand-written test could not be loaded", err); }
 }
 
