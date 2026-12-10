@@ -797,18 +797,31 @@ async function buildAndSave(a, say, steps) {
   if (API_URL) generateFor(id, plan);
 }
 const generating = {};
-async function generateFor(id, plan) {
+// auto = true: started by opening an article that has no questions yet (works for students too, no PIN)
+async function generateFor(id, plan, auto) {
+  if (generating[id]) return;
   generating[id] = true;
   if (view && view.d.id === id) renderArticle();
   try {
-    const j = await api("generate", { id, plan }, true);
+    let j = auto ? await api("autogen", { id }) : await api("generate", { id, plan }, true);
+    if (j.busy) j = await waitForQuestions(id);
     if (j.test && view && view.d.id === id) { view.d = j.test; }
-    if (!j.ok) toast("The AI could not write questions: " + (j.error || "unknown error"));
-    else toast("IELTS questions are ready.");
-  } catch (e) { toast(e.message === "PIN" ? "Teacher PIN needed." : "Could not write questions: " + e.message); }
+    const n = j.test && j.test.test ? j.test.test.total : 0;
+    if (!j.ok) { if (!auto || isTeacher()) toast("The AI could not write questions: " + (j.error || "unknown error")); }
+    else if (!auto) toast(n && n < 10 ? `Only ${n} questions were written. Press “Write new questions” to try again.` : `IELTS questions are ready (${n}).`);
+  } catch (e) { if (!auto || isTeacher()) toast(e.message === "PIN" ? "Teacher PIN needed." : "Could not write questions: " + e.message); }
   delete generating[id];
   if (view && view.d.id === id) renderArticle();
 }
+// Someone else is already writing the questions: check the saved article every 15 s (up to 6 minutes)
+async function waitForQuestions(id) {
+  for (let i = 0; i < 24; i++) {
+    await new Promise(r => setTimeout(r, 15000));
+    try { const j = await api("get", { id }); if (j.ok && j.test.test && j.test.test.sections && j.test.test.sections.length) return { ok: true, test: j.test }; } catch (e) {}
+  }
+  return { ok: false, error: "Timed out while waiting for the questions." };
+}
+const needsQuestions = d => API_URL && !String(d.id).startsWith("local-") && !(d.test && d.test.sections && d.test.total >= 10);
 
 /* ---------------- Article view ---------------- */
 const PKEY = id => "crl-ielts-p-" + id;
@@ -826,6 +839,7 @@ async function openArticle(id) {
   loadServerInfo();
   renderArticle();
   window.scrollTo({ top: 0 });
+  if (needsQuestions(d)) generateFor(id, [], true);
 }
 const saveP = () => view && LS.set(PKEY(view.d.id), view.p);
 const hasTest = () => view && view.d.test && view.d.test.sections && view.d.test.sections.length;
@@ -874,6 +888,7 @@ function renderArticle() {
       ${API_URL ? `<button class="btn btn-line btn-sm" id="tRegen" ${generating[d.id] ? "disabled" : ""}>${hasTest() ? "Write new questions" : "Write questions"}</button>` : ""}
       <button class="btn btn-line btn-sm" id="tReset">Reset my progress</button>
       <button class="btn btn-danger btn-sm" id="tDel">Delete</button></div>
+    ${d.test && d.test.total && d.test.total < 10 && !generating[d.id] ? `<div class="warn-inline">Only <b>${d.test.total} questions</b> were written for this article${d.test.warnings && d.test.warnings.length ? " (" + esc(d.test.warnings[0]) + ")" : ""}. Press <b>Write new questions</b> for a full set of 13.</div>` : ""}
     ${d.warn ? `<div class="warn-inline"><b>Check this article:</b> ${esc(d.warn)} To get the full text, open the original article in your browser and press <b>Send to Reading LAB</b> (<button class="link" id="tBm" type="button">get the button</button>), then delete this copy.</div>` : ""}` : ""}
   </div>`;
 
@@ -915,7 +930,7 @@ function readDoneHTML() {
       <button class="btn btn-line" id="showSum" ${d.summary ? "" : "disabled"}>English summary</button>
       <button class="btn btn-line" id="readAgain">Read again</button>
     </div>
-    ${!ready ? `<div class="warn-inline">${busy ? '<span class="spin" style="display:inline-block;vertical-align:-3px"></span> Writing IELTS questions and the summary… this takes about 30–60 seconds.' : API_URL ? (d.genError ? "The questions could not be written (" + esc(d.genError) + "). The teacher can press <b>Write questions</b> to try again." : "The questions for this article are not ready yet. The teacher can press <b>Write questions</b>.") : "AI questions need the Google Sheet connection (see the README)."}</div>` : ""}
+    ${!ready ? `<div class="warn-inline">${busy ? '<span class="spin" style="display:inline-block;vertical-align:-3px"></span> Writing IELTS questions and the summary… this takes about 1 minute. You can keep this page open.' : API_URL ? (d.genError ? "The questions could not be written (" + esc(d.genError) + "). Reload the page to try again." : "The questions for this article are not ready yet. Reload the page in a minute.") : "AI questions need the Google Sheet connection (see the README)."}</div>` : ""}
   </div>`;
 }
 function hlPanelHTML() {
