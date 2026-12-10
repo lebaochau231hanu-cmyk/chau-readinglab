@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Chau's PTE Lab: luyện Reading và Listening PTE với giải thích đáp án và ôn từ vựng.">
-<title>Chau's PTE Lab</title>
+<meta name="description" content="Chau's Reading LAB: Reading for PTE and Reading for IELTS practice with answer explanations and vocabulary review.">
+<title>Chau's Reading LAB</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,300;1,9..144,400&display=swap">
 <style>
@@ -298,6 +298,13 @@ footer{border-top:0}
 .m-fix{flex-basis:100%;font-size:12px;font-weight:700;color:var(--pink-ink)}
 @media (max-width:560px){.m-grid{gap:10px 12px}.m-item{font-size:13px;padding:8px 10px}.m-num{width:22px;height:22px}}
 
+/* ---- Menu Reading for PTE / Reading for IELTS ---- */
+.lab-nav{display:flex;gap:4px;background:#F3F0E8;border-radius:999px;padding:4px}
+.lab-nav a{text-decoration:none;color:var(--muted);font-weight:600;font-size:14px;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.lab-nav a.on,.lab-nav a:hover{background:#fff;color:var(--green-dk);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.folder-ielts{background:var(--mint);color:var(--mint-ink)}
+@media (max-width:760px){.lab-nav a span{display:none}}
+@media (max-width:560px){.topbar .title{display:none}}
 /* ---- Trang chủ ---- */
 a.logo{text-decoration:none}
 .home-hero{padding:18px 4px 6px;display:flex;flex-direction:column;gap:10px}
@@ -456,7 +463,11 @@ body.focus .leadin{opacity:.9}
 <body>
 <header class="topbar">
   <div class="topbar-in">
-    <a class="logo" href="#" id="homeLink"><i aria-hidden="true"></i>Chau's PTE Lab</a>
+    <a class="logo" href="#" id="homeLink"><i aria-hidden="true"></i>Chau's Reading LAB</a>
+    <nav class="lab-nav" aria-label="Sections">
+      <a href="#pte" id="navPte"><span>Reading for </span>PTE</a>
+      <a href="ielts.html"><span>Reading for </span>IELTS</a>
+    </nav>
     <div class="sep"></div>
     <button class="back" id="backBtn" type="button" aria-label="Back">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Back
@@ -551,20 +562,47 @@ function testRow(t){
     <span class="q-tags">${marked[t.code]?'<span class="tag bm">★ Bookmarked</span>':""}${d?`<span class="tag dn">✓ ${d}</span>`:""}</span>
     <span class="q-go">Start →</span></a>`;
 }
+/* Trang chủ chung: hai mục Reading for PTE và Reading for IELTS */
 function renderHome(){
-  stopTimer(); document.querySelectorAll(".timeup").forEach(x=>x.remove()); phase="home"; $("#timer").hidden=true; $("#taskType").textContent="PTE Library";
+  stopTimer(); document.querySelectorAll(".timeup").forEach(x=>x.remove()); phase="home"; $("#timer").hidden=true; $("#taskType").textContent="Chau's Reading LAB";
+  setNav("");
+  const n=visible().length;
+  app.innerHTML=`
+  <section class="home-hero">
+    <p class="eyebrow">Chau's Reading LAB</p>
+    <h1>Everyday reading practice for <span class="hl">PTE &amp; IELTS</span></h1>
+    <p class="lead">Read at your pace. Learn in your way.</p>
+  </section>
+  <div class="folder-grid">
+    <a class="folder-card folder-reading" href="#pte">
+      <span class="folder-name">${catIcon(SKILLS[0],34)}Reading for PTE</span>
+      <span class="folder-desc">Fill-in-the-blanks readings and listening tasks with answer explanations and vocabulary review.</span>
+      <span class="folder-topics">${SKILLS.map(sk=>`<span>${sk.name}</span>`).join("")}${CATS.map(c=>`<span>${c.name}</span>`).join("")}</span>
+      <span class="folder-go">${n} tasks →</span></a>
+    <a class="folder-card folder-ielts" href="ielts.html">
+      <span class="folder-name"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h6M7 12h10M7 16h7"/></svg>Reading for IELTS</span>
+      <span class="folder-desc">Paste any article link and turn it into an IELTS Reading test with a dictionary, highlights, timers and answer evidence.</span>
+      <span class="folder-topics"><span>True / False / Not Given</span><span>Matching</span><span>Completion</span><span>Summary</span></span>
+      <span class="folder-go">Open →</span></a>
+  </div>`;
+  window.scrollTo({top:0});
+}
+function setNav(k){ const a=document.getElementById("navPte"); if(a) a.classList.toggle("on",k==="pte"); }
+function renderPte(){
+  stopTimer(); document.querySelectorAll(".timeup").forEach(x=>x.remove()); phase="pte"; $("#timer").hidden=true; $("#taskType").textContent="Reading for PTE";
+  setNav("pte");
   const list=visible(), bm=list.filter(x=>marked[x.t.code]);
   app.innerHTML=`
   <section class="code-search" aria-label="Search by code">
     <form class="cs-box" id="csForm" role="search" autocomplete="off">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="csInput" type="search" inputmode="search" aria-label="Mã câu hỏi" placeholder="Tìm theo mã câu, vd: RFIB0112 hoặc 0112">
-      <button class="cs-go" type="submit">Tìm</button>
+      <input id="csInput" type="search" inputmode="search" aria-label="Question code" placeholder="Search by code, e.g. RFIB0112 or 0112">
+      <button class="cs-go" type="submit">Search</button>
     </form>
     <div id="csResults" class="q-list" hidden></div>
   </section>
   <section class="home-hero">
-    <p class="eyebrow">Chau's PTE Lab</p>
+    <p class="eyebrow">Reading for PTE</p>
     <h1>Everyday practice for <span class="hl">PTE Learners</span></h1>
     <p class="lead">Read at your pace. Learn in your way.</p>
   </section>
@@ -592,7 +630,7 @@ function bindCodeSearch(){
   const show=()=>{
     const q=inp.value.trim(); if(!q){out.hidden=true; out.innerHTML=""; return}
     const r=findByCode(q).slice(0,8); out.hidden=false;
-    out.innerHTML=r.length?r.map(testRow).join(""):`<div class="empty">Không tìm thấy câu có mã “${esc(q)}”.</div>`;
+    out.innerHTML=r.length?r.map(testRow).join(""):`<div class="empty">No question found with the code “${esc(q)}”.</div>`;
   };
   inp.oninput=show;
   f.onsubmit=e=>{e.preventDefault(); const r=findByCode(inp.value.trim()); if(r.length) location.hash=encodeURIComponent(r[0].code); else show()};
@@ -666,6 +704,7 @@ function refreshSidebar(){const a=$("#qlist"); if(a){a.innerHTML=sidebarHTML(); 
 
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
+  setNav(h?"pte":"");
   const i=TESTS.findIndex(t=>t.code===h);
   if(i>-1){cur=i; qlLevel=null; startTest(); window.scrollTo({top:0}); return}
   const parts=h.toLowerCase().split("-");
@@ -674,6 +713,7 @@ function route(){
   const skill=sk||SKILLS[0], [cid,lv]=sk?parts.slice(1):parts;
   const c=CATS.find(x=>x.id===cid);
   if(c){ renderTopic(c, LEVELS.find(L=>L.toLowerCase()===lv), skill); return }
+  if(h.toLowerCase()==="pte"){ renderPte(); return }
   renderHome();
 }
 
@@ -923,7 +963,8 @@ $("#backBtn").onclick=()=>{
   if(phase==="practice") return renderResults();
   if(phase==="test"||phase==="done"){ location.hash=topicHash(skillOf(TESTS[cur]),catOf(TESTS[cur]),TESTS[cur].level||"Easy"); return }
   if(phase==="topic"){ location.hash=curSkill.id; return }
-  if(phase==="folder") return goHome();
+  if(phase==="folder"){ location.hash="pte"; return }
+  if(phase==="pte") return goHome();
 };
 function goHome(){ if(location.hash){ location.hash="" } else renderHome() }
 window.addEventListener("hashchange",route);
