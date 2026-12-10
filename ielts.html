@@ -380,7 +380,7 @@ function loadReadability() {
   });
   return readabilityReady;
 }
-const JUNK = /^(advertisement|advert|read more|related|sign up|subscribe|newsletter|share (this|on)|follow us|image|photo|picture|getty images|copyright|©|all rights reserved|listen to this|this article|click here|want more|more from|recommended|you may also like|watch:|sponsored|cookie)/i;
+const JUNK = /^(you('|’)re reading|this story (is|was)|an earlier version|advertisement|advert|read more|related|sign up|subscribe|newsletter|share (this|on)|follow us|image|photo|picture|getty images|copyright|©|all rights reserved|listen to this|this article|click here|want more|more from|recommended|you may also like|watch:|sponsored|cookie)/i;
 const LEGAL = /(privacy policy|personal information|targeted advertising|opt[- ]?out|cookies?\b|cookie policy|consent|terms of (use|service)|user agreement|all rights reserved|affiliate (partnership|commission)|subscribe now|already a subscriber|sign in to)/i;
 function cleanBlocks(list) {
   const seen = new Set();
@@ -407,6 +407,13 @@ function ldArticle(doc) {
   doc.querySelectorAll('script[type="application/ld+json"]').forEach(sc => { try { walk(JSON.parse(sc.textContent)); } catch (e) {} });
   return best;
 }
+const SKIP_P = 'nav,footer,aside,header,figure,figcaption,form,button,[class*="related" i],[class*="newsletter" i],[class*="promo" i],[class*="recirc" i],[class*="caption" i],[class*="byline" i],[class*="social" i],[class*="share" i],[class*="disclaimer" i],[class*="author-bio" i],[class*="comments" i]';
+function domBlocks(doc) {
+  const arts = [...doc.querySelectorAll("article")].sort((a, b) => b.textContent.length - a.textContent.length);
+  const root = arts[0] || doc.querySelector("main") || doc.body;
+  if (!root) return [];
+  return cleanBlocks([...root.querySelectorAll("p")].filter(p => !p.closest(SKIP_P)).map(p => p.textContent));
+}
 async function fromHtml(html, url) {
   await loadReadability();
   const doc = new DOMParser().parseFromString(html, "text/html");
@@ -415,6 +422,7 @@ async function fromHtml(html, url) {
   const ld = ldArticle(doc);
   // Remove cookie / consent / privacy pop-ups before reading the page
   doc.querySelectorAll('[id*="consent" i],[class*="consent" i],[id*="cookie" i],[class*="cookie" i],[id*="onetrust" i],[class*="privacy" i],[id*="privacy" i],[class*="gdpr" i],[aria-modal="true"],[role="dialog"]').forEach(el => { if (el.textContent.length < 4000) el.remove(); });
+  const dom = domBlocks(doc); // read before Readability changes the page
   const art = new Readability(doc, { charThreshold: 300 }).parse();
   const ldBlocks = ld ? cleanBlocks(ld.body.replace(/<[^>]+>/g, " ").split(/\n+/)) : [];
   const fromLd = () => ({ title: (ld.title || meta("og:title") || "").trim(), byline: ld.byline || "", site: ld.site || meta("og:site_name") || "", blocks: ldBlocks });
@@ -423,6 +431,9 @@ async function fromHtml(html, url) {
   let blocks = [...box.querySelectorAll("p, blockquote > p, li")].filter(el => el.tagName !== "LI" || el.closest("article,div") && wc(el.textContent) > 12).map(el => el.textContent);
   if (blocks.length < 3) blocks = (art.textContent || "").split(/\n\s*\n/);
   blocks = cleanBlocks(blocks);
+  // Some sites split the story into several boxes and Readability keeps only one; then use every story paragraph
+  const rw = wc(blocks.join(" ")), dw = wc(dom.join(" "));
+  if (blocks.length && dw > rw * 1.05 && dw < rw * 3 && dom.some(b => b.includes(blocks[0].slice(0, 60)))) blocks = dom;
   if (ld && wc(ldBlocks.join(" ")) > Math.max(150, wc(blocks.join(" ")) * 1.1)) return fromLd();
   return { title: (art.title || meta("og:title") || "").trim(), byline: (art.byline || "").trim(), site: art.siteName || meta("og:site_name") || "", blocks };
 }
