@@ -540,11 +540,31 @@ async function saveTest(d) {
   if (!j.ok) throw new Error(j.error || "Could not save");
   return j.id;
 }
+/* One saved article per link: same page = same key (no #, tracking codes, www or trailing slash) */
+function urlKey(u) {
+  try {
+    const x = new URL(u);
+    [...x.searchParams.keys()].forEach(k => { if (/^(utm_|fbclid|gclid|mc_|ref$|src$|source$|smid|cmpid|campaign)/i.test(k)) x.searchParams.delete(k); });
+    return (x.hostname.replace(/^www\./, "") + x.pathname.replace(/\/+$/, "") + (x.searchParams.toString() ? "?" + x.searchParams : "")).toLowerCase();
+  } catch (e) { return ""; }
+}
 async function listTests() {
-  const local = Object.values(localTests()).map(d => ({ id: d.id, title: d.title, source: d.source, created: d.created, words: d.words, status: "Saved on this device", local: true }));
-  if (!API_URL) return local.reverse();
-  const j = await api("list");
-  return (j.items || []).concat(local.reverse());
+  const local = Object.values(localTests()).map(d => ({ id: d.id, title: d.title, source: d.source, url: d.url, created: d.created, words: d.words, status: "Saved on this device", local: true })).reverse();
+  const remote = API_URL ? ((await api("list")).items || []) : [];
+  // newest first; keep only the newest copy of each link, and prefer the shared (Sheet) copy over this-device copies
+  const seen = new Set(), out = [];
+  remote.concat(local).forEach(t => { const k = urlKey(t.url || ""); if (k && seen.has(k)) return; if (k) seen.add(k); out.push(t); });
+  return out;
+}
+async function findSaved(url) {
+  const k = urlKey(url || ""); if (!k) return null;
+  try { return (await listTests()).find(t => urlKey(t.url || "") === k) || null; } catch (e) { return null; }
+}
+function forgetLocalCopies(url, keepId) {
+  const k = urlKey(url || ""); if (!k) return;
+  const all = localTests(); let changed = false;
+  Object.keys(all).forEach(id => { if (id !== keepId && urlKey(all[id].url || "") === k) { delete all[id]; changed = true; } });
+  if (changed) LS.set("crl-ielts-local", all);
 }
 
 /* ---------------- "Send to Reading LAB" bookmark ---------------- */
@@ -585,6 +605,7 @@ window.addEventListener("message", async e => {
     if (!(await ensureTeacher())) throw new Error("Only the teacher can add new articles.");
     say("Reading the article you sent…");
     const url = /^https?:/.test(m.url || "") ? m.url : "";
+    if (url && url.split("#")[0] === location.href.split("#")[0]) throw new Error("That was the Reading LAB page itself. Open the news article first, then press Send to Reading LAB.");
     const a = await fromHtml(m.html, url || location.href);
     if (!a || words(a) < 80) throw new Error("No article text was found on that page. Open the article itself (not the home page) and try again.");
     a.warn = a.expect && words(a) < a.expect * 0.85 ? completeness(a) : "";
@@ -607,11 +628,6 @@ function route() {
 window.addEventListener("hashchange", route);
 
 /* ---------------- Home ---------------- */
-const SAMPLES = [
-  { name: "National Geographic – languages & ageing", url: "https://www.nationalgeographic.com/health/article/speaking-multiple-languages-slow-brain-aging" },
-  { name: "BBC Science Focus – learning languages", url: "https://www.sciencefocus.com/the-human-body/what-happens-in-our-brain-when-we-learn-languages/" },
-  { name: "Discover – language & the brain", url: "https://discovermagazine.com/mind/how-learning-a-language-changes-your-brain" }
-];
 const TYPES = [
   ["auto", "Auto (IELTS mix)"], ["tfng", "True / False / Not Given"], ["headings", "Matching headings"], ["match_info", "Matching information"],
   ["match_features", "Matching features"], ["endings", "Sentence endings"], ["mcq", "Multiple choice"], ["summary", "Summary completion"],
@@ -625,7 +641,6 @@ function renderHome() {
   <section class="hero">
     <p class="eyebrow">Reading for IELTS</p>
     <h1>Turn any article into an <span class="hl">IELTS Reading test</span></h1>
-    <p class="lead">Paste a news or magazine link. Read it with a timer, highlight and look up words, then do IELTS-style questions with answers that point to the exact sentence in the text.</p>
   </section>
   ${!API_URL ? `<div class="notice"><b>Setup needed for sharing.</b> The Google Sheet is not connected yet, so articles are saved on this device only and AI questions are off. See the README to connect it.</div>` : ""}
   <section class="in-card" aria-label="Add an article">
@@ -637,8 +652,6 @@ function renderHome() {
       <input id="urlIn" type="url" inputmode="url" required placeholder="https://www.bbc.com/... or https://www.theguardian.com/...">
       <button class="btn btn-green" type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6M7 13h10M15 9h2"/></svg>Read now</button>
     </form>
-    <div class="samples"><span class="lab"><svg width="16" height="16" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>Try a sample:</span>
-      ${SAMPLES.map((s, i) => `<button class="chip" type="button" data-s="${i}">${esc(s.name)}</button>`).join("")}</div>
     <div class="bm-tip"><b>Most reliable for any site, even with a paywall:</b> open the article in your browser, then press the <b>Send to Reading LAB</b> bookmark. The page sends exactly the text you can see. <button class="link" type="button" id="bmBtn">Get the button →</button></div>
     <details class="opts">
       <summary>Test options</summary>
@@ -673,7 +686,6 @@ function renderHome() {
     else if (e.target !== auto) { auto.checked = !boxes.slice(1).some(b => b.checked); const on = boxes.slice(1).filter(b => b.checked); if (on.length > 3) { e.target.checked = false; toast("Choose up to 3 types."); } }
   };
   $("#pasteBtn").onclick = async () => { try { $("#urlIn").value = (await navigator.clipboard.readText()).trim(); $("#urlIn").focus(); } catch (e) { toast("Your browser blocked the clipboard. Press Ctrl+V in the box instead."); $("#urlIn").focus(); } };
-  $$(".chip[data-s]").forEach(b => b.onclick = () => { $("#urlIn").value = SAMPLES[b.dataset.s].url; importUrl(SAMPLES[b.dataset.s].url); });
   $("#urlForm").onsubmit = e => { e.preventDefault(); importUrl($("#urlIn").value.trim()); };
   $("#pasteText").onclick = () => pasteTextDialog("");
   $("#bmBtn").onclick = bookmarkletDialog;
@@ -774,8 +786,11 @@ async function buildAndSave(a, say, steps) {
   const trim = $("#trim") && $("#trim").checked;
   const paras = shapeParagraphs(a.blocks, trim);
   const d = { v: 1, url: a.url, title: a.title || "Untitled article", byline: a.byline || "", source: a.source || "", archived: a.archived || "", warn: a.warn || "", paras, words: wc(paras.map(p => p.sents.join(" ")).join(" ")), created: new Date().toISOString() };
-  say(`Saving “${d.title}” (${d.words} words)…`);
+  const old = await findSaved(d.url);
+  if (old && (!old.local || !API_URL)) d.id = old.id; // same link: update the saved article instead of adding a copy
+  say(old ? `Updating the saved copy of “${d.title}” (${d.words} words)…` : `Saving “${d.title}” (${d.words} words)…`);
   const id = await saveTest(d);
+  forgetLocalCopies(d.url, API_URL ? "" : id);
   d.id = id;
   const plan = chosenPlan();
   location.hash = "t=" + encodeURIComponent(id);
