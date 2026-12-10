@@ -39,6 +39,8 @@ function handle(b) {
     if (op === 'get') { const d = readTest(b.id); return d ? { ok: true, test: d } : { ok: false, error: 'Test not found.' }; }
     if (op === 'oxford') return { ok: true, entry: oxford(String(b.q || '')) };
     if (op === 'phrase') return { ok: true, entry: phrase(String(b.q || ''), String(b.context || '')) };
+    // Anyone (also students) may ask for questions for an article that has none or too few yet
+    if (op === 'autogen') return autogen(String(b.id || ''));
     // Teacher-only actions
     const pin = PROPS.getProperty('TEACHER_PIN');
     if (pin && String(b.pin || '') !== pin) return { ok: false, error: 'PIN', message: 'Wrong or missing teacher PIN.' };
@@ -46,7 +48,7 @@ function handle(b) {
     if (op === 'fetch') return fetchPage(String(b.url || ''), !!b.archive);
     if (op === 'save') return { ok: true, id: saveTest(b.data) };
     if (op === 'delete') { deleteTest(b.id); return { ok: true }; }
-    if (op === 'generate') return generate(b.id, b.plan || []);
+    if (op === 'generate') return withGenLock(String(b.id || ''), () => generate(b.id, b.plan || []));
     return { ok: false, error: 'Unknown op' };
   } catch (err) {
     return { ok: false, error: String(err && err.message || err) };
@@ -170,18 +172,21 @@ function aiRequest(p, system, prompt, maxTokens) {
     payload: JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: 'application/json', maxOutputTokens: maxTokens || 8000 }
+      generationConfig: { responseMimeType: 'application/json', maxOutputTokens: Math.max(24000, maxTokens || 0) } // room for Gemini's thinking tokens
     })
   };
 }
 function aiText(p, resp) {
-  const code = resp.getResponseCode(), body = JSON.parse(resp.getContentText() || '{}');
+  const code = resp.getResponseCode();
+  let body = {};
+  try { body = JSON.parse(resp.getContentText() || '{}'); } catch (e) { throw new Error('AI error ' + code + ': unreadable reply'); }
   if (code >= 400) throw new Error('AI error ' + code + ': ' + ((body.error && (body.error.message || body.error.type)) || 'unknown'));
   if (p.name === 'claude') {
     if (body.stop_reason === 'refusal') throw new Error('The AI declined this article.');
     return (body.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
   }
   const c = body.candidates && body.candidates[0];
+  if (c && c.finishReason === 'MAX_TOKENS') throw new Error('The AI reply was cut off (too long).');
   return ((c && c.content && c.content.parts) || []).map(x => x.text || '').join('');
 }
 function parseJson(t) {
@@ -190,11 +195,26 @@ function parseJson(t) {
   if (a < 0 || z < a) throw new Error('The AI reply was not JSON.');
   return JSON.parse(t.slice(a, z + 1));
 }
-function aiAll(jobs) {
+// Runs all jobs in parallel; jobs that fail (busy server, rate limit, broken JSON) are tried again, up to 3 rounds.
+function aiAll(jobs, check) {
   const p = provider();
   if (!p) throw new Error('No AI key yet. Add ANTHROPIC_API_KEY or GEMINI_API_KEY in Script Properties.');
-  const resps = UrlFetchApp.fetchAll(jobs.map(j => aiRequest(p, j.system, j.prompt, j.max)));
-  return resps.map(r => { try { return parseJson(aiText(p, r)); } catch (e) { return { _error: String(e.message || e) }; } });
+  const out = jobs.map(() => ({ _error: 'not run' }));
+  let todo = jobs.map((j, i) => i);
+  for (let round = 0; round < 3 && todo.length; round++) {
+    if (round) Utilities.sleep(4000 * round);
+    const resps = UrlFetchApp.fetchAll(todo.map(i => aiRequest(p, jobs[i].system, jobs[i].prompt, jobs[i].max)));
+    resps.forEach((r, k) => {
+      const i = todo[k];
+      try {
+        const j = parseJson(aiText(p, r));
+        if (check && !check(j, i)) throw new Error('The AI reply had no usable questions.');
+        out[i] = j;
+      } catch (e) { out[i] = { _error: String(e.message || e) }; }
+    });
+    todo = todo.filter(i => out[i]._error);
+  }
+  return out;
 }
 
 const SYSTEM_ITEM_WRITER = [
@@ -303,8 +323,8 @@ function generate(id, plan) {
     if (/summary|notes|sentence|short/.test(s.type) && !s.focus) s.focus = 'one connected part of the passage (about two or three paragraphs), questions in passage order.';
   });
   const jobs = secs.map((s, i) => sectionJob(d, s, starts[i])).concat([summaryJob(d)]);
-  const res = aiAll(jobs);
   const letters = d.paras.map(p => p.label);
+  const res = aiAll(jobs, (j, i) => i >= secs.length || (j.items || []).filter(it => it && String(it.answer || '').trim()).length >= Math.min(3, secs[i].count));
   const errors = [];
   const sections = [];
   let n = 1;
@@ -316,10 +336,28 @@ function generate(id, plan) {
   });
   const sum = res[res.length - 1];
   if (!sum._error) d.summary = sum; else errors.push(sum._error);
-  if (sections.length) { d.test = { sections: sections, total: n - 1, made: new Date().toISOString(), ai: provider().name }; delete d.genError; }
+  if (sections.length) { d.test = { sections: sections, total: n - 1, made: new Date().toISOString(), ai: provider().name }; if (errors.length) d.test.warnings = errors; delete d.genError; }
   else d.genError = errors[0] || 'No questions were produced.';
   saveTest(d);
   return { ok: !!sections.length, test: d, error: d.genError || '', warnings: errors };
+}
+
+// Questions for an article with none (or too few): used automatically when anyone opens the article.
+function autogen(id) {
+  const d = readTest(id);
+  if (!d) return { ok: false, error: 'Test not found.' };
+  if (d.test && d.test.total >= 10) return { ok: true, test: d };
+  // a short set made in the last 10 minutes: do not try again on every page open
+  if (d.test && d.test.made && Date.now() - new Date(d.test.made).getTime() < 600000) return { ok: true, test: d };
+  if (!provider()) return { ok: false, error: 'No AI key yet.' };
+  return withGenLock(id, () => generate(id, []));
+}
+// Stops two people (e.g. teacher and a student) writing questions for the same article at the same time
+function withGenLock(id, fn) {
+  const cache = CacheService.getScriptCache(), key = 'gen-' + id;
+  if (cache.get(key)) return { ok: false, busy: true, error: 'Questions for this article are being written right now. Please wait a minute.' };
+  cache.put(key, '1', 330);
+  try { return fn(); } finally { cache.remove(key); }
 }
 
 /* ---------------- Dictionary ---------------- */
