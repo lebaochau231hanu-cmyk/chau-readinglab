@@ -1,0 +1,65 @@
+{
+  "title": "What’s the Value of an Hour?",
+  "made": "2026-12-10",
+  "sections": [
+    {
+      "type": "match_info",
+      "instructions": "The reading passage has sixteen paragraphs, A–{{LAST}}.\nWhich paragraph contains the following information?\nWrite the correct letter, A–{{LAST}}.\nNB You may use any letter more than once.",
+      "items": [
+        { "n": 1, "q": "an example of an official document being made considerably shorter", "answer": "{{P:contained 80 percent fewer words}}", "evidence": ["contained 80 percent fewer words"], "explain": "'80 percent fewer words' = made considerably shorter; the DHS-1171 is the official document." },
+        { "n": 2, "q": "a reference to a way of reducing the effort involved in changing from one activity to another", "answer": "{{P:Bundling is a good way to diminish switching costs}}", "evidence": ["Bundling is a good way to diminish switching costs"], "explain": "'diminish switching costs' = reduce the effort of changing activity; the example is reading in the park." },
+        { "n": 3, "q": "a mention of how the last part of an experience can affect the way we judge all of it", "answer": "{{P:the peak and the end}}", "evidence": ["we often judge the value of an experience by our impressions of two moments", "a wasted day might be “rescued” if you can engineer a great final hour"], "explain": "We judge an experience by 'the peak and the end', so a great final hour can 'rescue' a wasted day." },
+        { "n": 4, "q": "a personal example of a service that saved time but was followed by an unwanted delay", "answer": "{{P:twenty-five minutes of previews}}", "evidence": ["The other day, I bought movie tickets online", "then I had to sit through twenty-five minutes of previews and commercials"], "explain": "Buying tickets online was convenient ('that was nice'), but the writer then waited 25 minutes for previews and commercials." }
+      ]
+    },
+    {
+      "type": "ynng",
+      "instructions": "Do the following statements agree with the claims of the writer in the reading passage?\nWrite\nYES if the statement agrees with the claims of the writer\nNO if the statement contradicts the claims of the writer\nNOT GIVEN if it is impossible to say what the writer thinks about this",
+      "items": [
+        { "n": 5, "q": "Lowrey’s book makes a valuable case for changing the way government works.", "answer": "YES", "evidence": ["The point of Lowrey’s excellent book is to urge reform"], "explain": "The writer calls it an 'excellent book' whose point is 'to urge reform' = a valuable case for change." },
+        { "n": 6, "q": "Individuals are not to blame for any of the time they lose.", "answer": "NO", "evidence": ["We’re part of the conspiracy, too", "We fritter away our own time with social media"], "explain": "'We’re part of the conspiracy, too. We fritter away our own time…' – people do waste their own time." },
+        { "n": 7, "q": "Online prediction markets tend to give reliable forecasts of political events.", "answer": "NOT GIVEN", "evidence": ["Polymarket has the odds at eighteen per cent"], "explain": "The writer gives Polymarket’s odds as an example of putting a price on things, but says nothing about whether such forecasts are reliable." },
+        { "n": 8, "q": "Opportunity cost is a useful way of choosing between very different uses of our time.", "answer": "NO", "evidence": ["In these sorts of comparisons, opportunity cost is of little help"], "explain": "When comparing 'apples and oranges' (forms vs gardening, TV vs piano), 'opportunity cost is of little help'." },
+        { "n": 9, "q": "Burkeman’s view of time is different from that of most people who think about time over the long term.", "answer": "YES", "evidence": ["Typically, people who do this argue for focussing on what really matters", "Yet Burkeman reaches a surprising conclusion"], "explain": "'Typically, people who do this argue…' + 'Yet Burkeman reaches a surprising conclusion' = his view is different." }
+      ]
+    },
+    {
+      "type": "summary",
+      "title": "Linder’s theory of time",
+      "instructions": "Complete the summary below.\nChoose NO MORE THAN TWO WORDS from the passage for each answer.",
+      "limit": "NO MORE THAN TWO WORDS",
+      "maxWords": 2,
+      "text": "In 1970, the Swedish economist Staffan Burenstam Linder wondered why people seemed to have less and less time, even though there was more and more [[10]] in their lives. His explanation was that time, in contrast to other resources, cannot be [[11]]. Inventions such as the washing machine, which Linder saw as [[12]], did make work easier, but they also made every hour more valuable. As a result, people want their leisure to produce as much as their working time does, so they try to enjoy more [[13]] in each unit of time – for example, an imported beer instead of a domestic one.",
+      "items": [
+        { "n": 10, "q": "", "answer": "convenience", "alt": [], "evidence": ["despite a proliferation of convenience"], "explain": "'a proliferation of convenience' = more and more convenience." },
+        { "n": 11, "q": "", "answer": "accumulated", "alt": [], "evidence": ["time, unlike other resources, cannot be accumulated"], "explain": "'unlike other resources' = in contrast to other resources; time 'cannot be accumulated'." },
+        { "n": 12, "q": "", "answer": "labor-saving devices", "alt": ["labour-saving devices"], "evidence": ["labor-saving devices, such as washing machines, made work easier"], "explain": "'labor-saving devices, such as washing machines' – the washing machine is an example of these." },
+        { "n": 13, "q": "", "answer": "consumer goods", "alt": [], "evidence": ["to increase the amount of consumer goods to be enjoyed per time unit"], "explain": "'increase the amount of consumer goods to be enjoyed per time unit' = enjoy more consumer goods in each unit of time." }
+      ]
+    }
+  ],
+  "summary": {
+    "gist": "Our time is wasted both by systems such as government bureaucracy and by ourselves, and worrying too much about using every hour well can itself be a kind of waste.",
+    "summary": "The writer begins with Annie Lowrey’s book “The Time Tax”, which shows how government forms and procedures waste citizens’ time and can even cost them benefits and rights. He argues, however, that the government is only one part of a wider ‘conspiracy’: employers, companies, modern conveniences and our own habits also eat up our hours. Although we live in an age that puts a price on almost everything, we rarely value our own time carefully. The economic idea of opportunity cost helps in some situations, such as work, but not when we compare very different activities. Oliver Burkeman suggests the opposite approach: accept that we cannot do everything and choose calmly what not to do. Staffan Linder argued that as convenience and productivity make each hour more valuable, free time feels scarcer. The writer concludes that an obsession with never wasting time is itself wasteful; real efficiency means accepting imperfection and keeping momentum.",
+    "points": [
+      "Long, complicated government forms, like Michigan’s DHS-1171, can stop people getting help they are entitled to.",
+      "Companies, employers and modern conveniences also waste our time, and so do our own habits.",
+      "Opportunity cost is useful for decisions at work, but not for comparing very different parts of life.",
+      "Burkeman argues that we should decide what not to do and feel at peace about it.",
+      "Linder claimed that making each hour more productive makes time feel scarcer, not more plentiful.",
+      "Being obsessed with not wasting time is itself a form of waste."
+    ],
+    "vocab": [
+      { "word": "bureaucratic", "pos": "adj", "meaning": "connected with complicated official rules and procedures", "example": "how long it takes people to navigate their bureaucratic mazes" },
+      { "word": "disregard (for)", "pos": "n", "meaning": "the attitude of not caring about or paying attention to something", "example": "complete disregard for citizens’ time" },
+      { "word": "fritter away", "pos": "phrasal v", "meaning": "to waste time or money on unimportant things", "example": "We fritter away our own time with social media" },
+      { "word": "procrastinate", "pos": "v", "meaning": "to delay doing something you should do", "example": "we procrastinate and over-parent" },
+      { "word": "scarce / scarcity", "pos": "adj / n", "meaning": "not enough of something; a situation where there is not enough", "example": "an “increasing scarcity of time”" },
+      { "word": "opportunity cost", "pos": "n phrase", "meaning": "the value of the best alternative you give up when you choose to do something", "example": "Economists describe this dynamic using a concept called opportunity cost" },
+      { "word": "diminish", "pos": "v", "meaning": "to make or become smaller or less important", "example": "Bundling is a good way to diminish switching costs" },
+      { "word": "a proliferation of", "pos": "phrase", "meaning": "a rapid increase in the number or amount of something", "example": "despite a proliferation of convenience" },
+      { "word": "lose sight of", "pos": "phrase", "meaning": "to forget about something important, such as a goal", "example": "it loses sight of its goals" },
+      { "word": "momentum", "pos": "n", "meaning": "the force that keeps something moving or developing", "example": "Real efficiency prizes momentum over perfection" }
+    ]
+  }
+}
