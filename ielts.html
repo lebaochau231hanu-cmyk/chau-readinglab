@@ -381,35 +381,62 @@ function loadReadability() {
   return readabilityReady;
 }
 const JUNK = /^(advertisement|advert|read more|related|sign up|subscribe|newsletter|share (this|on)|follow us|image|photo|picture|getty images|copyright|©|all rights reserved|listen to this|this article|click here|want more|more from|recommended|you may also like|watch:|sponsored|cookie)/i;
+const LEGAL = /(privacy policy|personal information|targeted advertising|opt[- ]?out|cookies?\b|cookie policy|consent|terms of (use|service)|user agreement|all rights reserved|affiliate (partnership|commission)|subscribe now|already a subscriber|sign in to)/i;
 function cleanBlocks(list) {
   const seen = new Set();
   return list.map(t => t.replace(/\s+/g, " ").trim()).filter(t => {
     if (!t || seen.has(t)) return false; seen.add(t);
     if (JUNK.test(t)) return false;
+    if (LEGAL.test(t) && wc(t) < 160) return false; // cookie / privacy / paywall notices
     const n = wc(t);
     if (n < 4) return false;
     if (n < 14 && !/[.!?…"”’:)]$/.test(t)) return false; // captions, headings, bylines
     return true;
   });
 }
+/* Many news sites (also paywalled ones) put the full text in their structured data (JSON-LD "articleBody") */
+function ldArticle(doc) {
+  let best = null;
+  const walk = o => {
+    if (!o || typeof o !== "object") return;
+    if (Array.isArray(o)) return o.forEach(walk);
+    if (typeof o.articleBody === "string" && (!best || o.articleBody.length > best.body.length))
+      best = { body: o.articleBody, title: o.headline || o.name || "", byline: [].concat(o.author || []).map(a => a && (a.name || a)).filter(x => typeof x === "string").join(", "), site: (o.publisher && o.publisher.name) || "" };
+    Object.values(o).forEach(walk);
+  };
+  doc.querySelectorAll('script[type="application/ld+json"]').forEach(sc => { try { walk(JSON.parse(sc.textContent)); } catch (e) {} });
+  return best;
+}
 async function fromHtml(html, url) {
   await loadReadability();
   const doc = new DOMParser().parseFromString(html, "text/html");
   const base = doc.createElement("base"); base.href = url; doc.head && doc.head.prepend(base);
   const meta = n => (doc.querySelector(`meta[property="${n}"],meta[name="${n}"]`) || {}).content || "";
+  const ld = ldArticle(doc);
+  // Remove cookie / consent / privacy pop-ups before reading the page
+  doc.querySelectorAll('[id*="consent" i],[class*="consent" i],[id*="cookie" i],[class*="cookie" i],[id*="onetrust" i],[class*="privacy" i],[id*="privacy" i],[class*="gdpr" i],[aria-modal="true"],[role="dialog"]').forEach(el => { if (el.textContent.length < 4000) el.remove(); });
   const art = new Readability(doc, { charThreshold: 300 }).parse();
-  if (!art) return null;
+  const ldBlocks = ld ? cleanBlocks(ld.body.replace(/<[^>]+>/g, " ").split(/\n+/)) : [];
+  const fromLd = () => ({ title: (ld.title || meta("og:title") || "").trim(), byline: ld.byline || "", site: ld.site || meta("og:site_name") || "", blocks: ldBlocks });
+  if (!art) return ld && wc(ldBlocks.join(" ")) >= 150 ? fromLd() : null;
   const box = document.createElement("div"); box.innerHTML = art.content;
   let blocks = [...box.querySelectorAll("p, blockquote > p, li")].filter(el => el.tagName !== "LI" || el.closest("article,div") && wc(el.textContent) > 12).map(el => el.textContent);
   if (blocks.length < 3) blocks = (art.textContent || "").split(/\n\s*\n/);
-  return { title: (art.title || meta("og:title") || "").trim(), byline: (art.byline || "").trim(), site: art.siteName || meta("og:site_name") || "", blocks: cleanBlocks(blocks) };
+  blocks = cleanBlocks(blocks);
+  if (ld && wc(ldBlocks.join(" ")) > Math.max(150, wc(blocks.join(" ")) * 1.1)) return fromLd();
+  return { title: (art.title || meta("og:title") || "").trim(), byline: (art.byline || "").trim(), site: art.siteName || meta("og:site_name") || "", blocks };
 }
 function fromMarkdown(md) {
   const blocks = md.split(/\n\s*\n/).map(b => b.trim()).filter(b => b && !/^(#|!\[|\||---|\*\*\*|```|Title:|URL Source:|Published Time:|Markdown Content:)/.test(b))
     .map(b => b.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/^>\s?/gm, "").replace(/^\s*[-*+]\s+/gm, "").replace(/[*_]{1,3}([^*_]+)[*_]{1,3}/g, "$1").replace(/\s+/g, " ").trim());
   return cleanBlocks(blocks);
 }
-async function viaJina(url) {
+async function viaJina(url, pageUrl) {
+  // Ask the reader service for the page HTML, so we can use the structured data and our own clean-up
+  try {
+    const r = await fetch("https://r.jina.ai/" + url, { headers: { Accept: "application/json", "X-Return-Format": "html" } });
+    if (r.ok) { const d = (await r.json()).data || {}; const h = d.html || d.content || ""; if (/<(p|article|script)\b/i.test(h)) { const a = await fromHtml(h, pageUrl || url); if (a && wc(a.blocks.join(" ")) >= 150) return a; } }
+  } catch (e) {}
   const r = await fetch("https://r.jina.ai/" + url, { headers: { Accept: "application/json" } });
   if (!r.ok) throw new Error("Reader service answered " + r.status);
   const j = await r.json(), d = j.data || {};
@@ -426,9 +453,12 @@ async function extract(url, say) {
     say("Trying the reader service…");
     try { a = await viaJina(url); } catch (e) {}
   }
-  if (!ok(a) && API_URL) {
+  if (!ok(a)) {
     say("Looking for an archived copy…");
-    try { const j = await api("fetch", { url, archive: true }, true); if (j.ok) { a = await fromHtml(j.html, url); archived = j.archiveUrl || ""; } } catch (e) {}
+    try {
+      if (API_URL) { const j = await api("fetch", { url, archive: true }, true); if (j.ok) { a = await fromHtml(j.html, url); archived = j.archiveUrl || ""; } }
+      if (!ok(a)) { const w = "https://web.archive.org/web/2id_/" + url; a = await viaJina(w, url); archived = w.replace("2id_/", "2/"); }
+    } catch (e) {}
   }
   if (!ok(a)) return null;
   a.archived = archived;
@@ -448,6 +478,13 @@ function splitSentences(text) {
   return out;
 }
 function shapeParagraphs(blocks, trim) {
+  blocks = blocks.flatMap(b => {
+    if (wc(b) <= 170) return [b];
+    const out = []; let cur = "";
+    splitSentences(b).forEach(s => { cur = cur ? cur + " " + s : s; if (wc(cur) >= 110) { out.push(cur); cur = ""; } });
+    if (cur) out.push(cur);
+    return out;
+  });
   let paras = [], cur = "";
   blocks.forEach(b => { cur = cur ? cur + " " + b : b; if (wc(cur) >= 45) { paras.push(cur); cur = ""; } });
   if (cur) { if (paras.length && wc(cur) < 25) paras[paras.length - 1] += " " + cur; else paras.push(cur); }
