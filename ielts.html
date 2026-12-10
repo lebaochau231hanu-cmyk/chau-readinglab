@@ -86,6 +86,10 @@ main{max-width:1320px;margin:0 auto;padding:26px 18px 50px}
 .types label{display:flex;gap:6px;align-items:center;background:#F6F4EE;border-radius:10px;padding:6px 10px;cursor:pointer}
 .types label:has(input:checked){background:var(--green-soft);color:var(--green-dk)}
 .opts select{font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--line)}
+.bm-tip{background:#F4F1FF;border-radius:14px;padding:10px 14px;font-size:14px;color:var(--grape-ink)}
+.bm-tip .link{color:var(--grape-ink)}
+.bm{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#fff!important;text-decoration:none;font-weight:700;padding:10px 18px;border-radius:12px;cursor:grab}
+.steps-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .progress{display:flex;flex-direction:column;gap:6px;background:#F7FBF8;border:1px solid #D7EEE1;border-radius:16px;padding:14px 18px}
 .progress .st{display:flex;gap:10px;align-items:center;font-size:14px}
 .progress .st.err{color:var(--bad)}
@@ -401,7 +405,7 @@ function ldArticle(doc) {
     if (!o || typeof o !== "object") return;
     if (Array.isArray(o)) return o.forEach(walk);
     if (typeof o.articleBody === "string" && (!best || o.articleBody.length > best.body.length))
-      best = { body: o.articleBody, title: o.headline || o.name || "", byline: [].concat(o.author || []).map(a => a && (a.name || a)).filter(x => typeof x === "string").join(", "), site: (o.publisher && o.publisher.name) || "" };
+      best = { body: o.articleBody, words: +o.wordCount || 0, title: o.headline || o.name || "", byline: [].concat(o.author || []).map(a => a && (a.name || a)).filter(x => typeof x === "string").join(", "), site: (o.publisher && o.publisher.name) || "" };
     Object.values(o).forEach(walk);
   };
   doc.querySelectorAll('script[type="application/ld+json"]').forEach(sc => { try { walk(JSON.parse(sc.textContent)); } catch (e) {} });
@@ -414,28 +418,39 @@ function domBlocks(doc) {
   if (!root) return [];
   return cleanBlocks([...root.querySelectorAll("p")].filter(p => !p.closest(SKIP_P)).map(p => p.textContent));
 }
+const PAYWALL = /(to (continue|keep) reading|read the (full|rest of the) (story|article)|already (a subscriber|have an account)|subscribe (now )?(to|for) (read|continue|unlimited|full)|this (article|story) is (for|available to) (subscribers|members)|create a free account to)/i;
 async function fromHtml(html, url) {
   await loadReadability();
   const doc = new DOMParser().parseFromString(html, "text/html");
   const base = doc.createElement("base"); base.href = url; doc.head && doc.head.prepend(base);
   const meta = n => (doc.querySelector(`meta[property="${n}"],meta[name="${n}"]`) || {}).content || "";
   const ld = ldArticle(doc);
+  const paywall = PAYWALL.test((doc.body && doc.body.textContent || "").slice(-200000));
   // Remove cookie / consent / privacy pop-ups before reading the page
   doc.querySelectorAll('[id*="consent" i],[class*="consent" i],[id*="cookie" i],[class*="cookie" i],[id*="onetrust" i],[class*="privacy" i],[id*="privacy" i],[class*="gdpr" i],[aria-modal="true"],[role="dialog"]').forEach(el => { if (el.textContent.length < 4000) el.remove(); });
   const dom = domBlocks(doc); // read before Readability changes the page
   const art = new Readability(doc, { charThreshold: 300 }).parse();
-  const ldBlocks = ld ? cleanBlocks(ld.body.replace(/<[^>]+>/g, " ").split(/\n+/)) : [];
-  const fromLd = () => ({ title: (ld.title || meta("og:title") || "").trim(), byline: ld.byline || "", site: ld.site || meta("og:site_name") || "", blocks: ldBlocks });
-  if (!art) return ld && wc(ldBlocks.join(" ")) >= 150 ? fromLd() : null;
-  const box = document.createElement("div"); box.innerHTML = art.content;
-  let blocks = [...box.querySelectorAll("p, blockquote > p, li")].filter(el => el.tagName !== "LI" || el.closest("article,div") && wc(el.textContent) > 12).map(el => el.textContent);
-  if (blocks.length < 3) blocks = (art.textContent || "").split(/\n\s*\n/);
-  blocks = cleanBlocks(blocks);
-  // Some sites split the story into several boxes and Readability keeps only one; then use every story paragraph
-  const rw = wc(blocks.join(" ")), dw = wc(dom.join(" "));
-  if (blocks.length && dw > rw * 1.05 && dw < rw * 3 && dom.some(b => b.includes(blocks[0].slice(0, 60)))) blocks = dom;
-  if (ld && wc(ldBlocks.join(" ")) > Math.max(150, wc(blocks.join(" ")) * 1.1)) return fromLd();
-  return { title: (art.title || meta("og:title") || "").trim(), byline: (art.byline || "").trim(), site: art.siteName || meta("og:site_name") || "", blocks };
+  let rb = [];
+  if (art) {
+    const box = document.createElement("div"); box.innerHTML = art.content;
+    rb = [...box.querySelectorAll("p, blockquote > p, li")].filter(el => el.tagName !== "LI" || el.closest("article,div") && wc(el.textContent) > 12).map(el => el.textContent);
+    if (rb.length < 3) rb = (art.textContent || "").split(/\n\s*\n/);
+    rb = cleanBlocks(rb);
+  }
+  const lb = ld ? cleanBlocks(ld.body.replace(/<[^>]+>/g, " ").split(/\n+/)) : [];
+  // Three independent readings of the page. Keep the most complete one that still contains the story Readability found.
+  const anchor = rb.length ? rb[0].slice(0, 50) : "";
+  const covers = c => !anchor || c.join(" ").includes(anchor);
+  const cands = [rb, dom, lb].filter(c => c.length && wc(c.join(" ")) >= 80);
+  const bySize = list => list.slice().sort((a, b) => wc(b.join(" ")) - wc(a.join(" ")));
+  const pick = bySize(cands.filter(covers))[0] || bySize(cands)[0];
+  if (!pick) return null;
+  return {
+    title: ((ld && ld.title) || (art && art.title) || meta("og:title") || "").trim(),
+    byline: ((art && art.byline) || (ld && ld.byline) || "").trim(),
+    site: (art && art.siteName) || (ld && ld.site) || meta("og:site_name") || "",
+    blocks: pick, expect: ld && +ld.words || 0, paywall
+  };
 }
 function fromMarkdown(md) {
   const blocks = md.split(/\n\s*\n/).map(b => b.trim()).filter(b => b && !/^(#|!\[|\||---|\*\*\*|```|Title:|URL Source:|Published Time:|Markdown Content:)/.test(b))
@@ -453,27 +468,30 @@ async function viaJina(url, pageUrl) {
   const j = await r.json(), d = j.data || {};
   return { title: d.title || "", byline: "", site: "", blocks: fromMarkdown(d.content || "") };
 }
+const words = a => a && a.blocks ? wc(a.blocks.join(" ")) : 0;
+function completeness(a) {
+  const n = words(a);
+  if (a.expect && n < a.expect * 0.85) return `Only about ${n} of ${a.expect} words could be read.`;
+  if (a.paywall && n < 700) return "The site seems to show only the start of the article to visitors (paywall).";
+  if (n < 250) return "The text is very short – it may be only part of the article.";
+  return "";
+}
 async function extract(url, say) {
-  const ok = a => a && a.blocks && wc(a.blocks.join(" ")) >= 150;
-  let a = null, archived = "";
+  const got = [];
+  const add = (a, archived) => { if (a && words(a) >= 80) { a.archived = archived || ""; a.warn = completeness(a); got.push(a); } };
+  const done = () => got.some(a => !a.warn && (a.expect || words(a) >= 400));
   if (API_URL) {
     say("Unlocking the article…");
-    try { const j = await api("fetch", { url }, true); if (j.ok) a = await fromHtml(j.html, url); } catch (e) { if (e.message === "PIN") throw e; }
+    try { const j = await api("fetch", { url }, true); if (j.ok) add(await fromHtml(j.html, url)); } catch (e) { if (e.message === "PIN") throw e; }
   }
-  if (!ok(a)) {
-    say("Trying the reader service…");
-    try { a = await viaJina(url); } catch (e) {}
-  }
-  if (!ok(a)) {
+  if (!done()) { say("Checking with the reader service…"); try { add(await viaJina(url)); } catch (e) {} }
+  if (!done()) {
     say("Looking for an archived copy…");
-    try {
-      if (API_URL) { const j = await api("fetch", { url, archive: true }, true); if (j.ok) { a = await fromHtml(j.html, url); archived = j.archiveUrl || ""; } }
-      if (!ok(a)) { const w = "https://web.archive.org/web/2id_/" + url; a = await viaJina(w, url); archived = w.replace("2id_/", "2/"); }
-    } catch (e) {}
+    try { if (API_URL) { const j = await api("fetch", { url, archive: true }, true); if (j.ok) add(await fromHtml(j.html, url), j.archiveUrl); } } catch (e) {}
+    try { const w = "https://web.archive.org/web/2id_/" + url; add(await viaJina(w, url), w.replace("2id_/", "2/")); } catch (e) {}
   }
-  if (!ok(a)) return null;
-  a.archived = archived;
-  return a;
+  if (!got.length) return null;
+  return got.sort((a, b) => words(b) - words(a))[0];
 }
 
 /* Sentences and IELTS-style paragraphs */
@@ -529,6 +547,54 @@ async function listTests() {
   return (j.items || []).concat(local.reverse());
 }
 
+/* ---------------- "Send to Reading LAB" bookmark ---------------- */
+function bookmarkletHref() {
+  const target = location.origin + location.pathname;
+  const code = `(function(){var L=${JSON.stringify(target)}+String.fromCharCode(35)+'import',h=document.documentElement.outerHTML,u=location.href,w=window.open(L,'crl_import');if(!w){alert('Please allow pop-ups for this site, then press the button again.');return}var n=0,t=setInterval(function(){n++;try{w.postMessage({type:'crl-import',html:h,url:u},'*')}catch(e){}if(n>60)clearInterval(t)},500);window.addEventListener('message',function(e){if(e.data&&e.data.type==='crl-ack')clearInterval(t)})})();`;
+  return "javascript:" + encodeURIComponent(code);
+}
+function bookmarkletDialog() {
+  modal(`<h2>Send to Reading LAB</h2>
+    <p style="margin:0">This button copies the article <b>exactly as you see it</b> in your own browser – nothing is cut. It works on any news site, including sites where you have a subscription.</p>
+    <ol class="steps-list">
+      <li>Show your bookmarks bar (Ctrl+Shift+B, or ⌘+Shift+B on a Mac).</li>
+      <li>Drag this green button onto the bookmarks bar: &nbsp;<a class="bm" href="${bookmarkletHref()}" onclick="event.preventDefault();toast('Drag the button to your bookmarks bar.')">📥 Send to Reading LAB</a></li>
+      <li>Open any article, scroll to the end once so the whole story loads, then click <b>Send to Reading LAB</b> in the bookmarks bar.</li>
+      <li>A Reading LAB tab opens and makes the test from that article.</li>
+    </ol>
+    <p class="src" style="margin:0">Works best on a computer (Chrome, Edge, Firefox, Safari). If nothing happens, allow pop-ups for the news site.</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn btn-green" data-x>Done</button></div>`);
+}
+let importBusy = false;
+function renderImportWait() {
+  view = null; updatePills();
+  app.innerHTML = `<div class="wrap"><section class="in-card"><h2>Receiving the article…</h2>
+    <p class="lead" style="margin:0">Keep the article tab open. If nothing arrives in a few seconds, go back to the article and press <b>Send to Reading LAB</b> again.</p>
+    <div class="progress" id="prog" hidden></div><a class="link" href="#">← All articles</a></section></div>`;
+}
+window.addEventListener("message", async e => {
+  const m = e.data;
+  if (!m || m.type !== "crl-import" || typeof m.html !== "string") return;
+  try { e.source && e.source.postMessage({ type: "crl-ack" }, "*"); } catch (err) {}
+  if (importBusy) return;
+  importBusy = true;
+  if (!$("#prog")) renderImportWait();
+  const steps = [];
+  const say = t => { steps.forEach(s => s.done = true); steps.push({ text: t }); progress(steps); };
+  try {
+    if (!(await ensureTeacher())) throw new Error("Only the teacher can add new articles.");
+    say("Reading the article you sent…");
+    const url = /^https?:/.test(m.url || "") ? m.url : "";
+    const a = await fromHtml(m.html, url || location.href);
+    if (!a || words(a) < 80) throw new Error("No article text was found on that page. Open the article itself (not the home page) and try again.");
+    a.warn = a.expect && words(a) < a.expect * 0.85 ? completeness(a) : "";
+    await buildAndSave({ url, title: a.title, byline: a.byline, source: a.site || hostOf(url), blocks: a.blocks, archived: "", warn: a.warn }, say, steps);
+  } catch (err) {
+    steps.forEach(s => s.done = true); steps.push({ err: true, text: err.message === "PIN" ? "Teacher PIN needed. Press Teacher (top right) and sign in." : err.message }); progress(steps);
+  }
+  importBusy = false;
+});
+
 /* ---------------- Router ---------------- */
 let view = null; // current article view state
 function route() {
@@ -536,7 +602,7 @@ function route() {
   stopTimers();
   const h = decodeURIComponent(location.hash.slice(1));
   const m = /^t=(.+)$/.exec(h);
-  if (m) openArticle(m[1]); else renderHome();
+  if (m) openArticle(m[1]); else if (h === "import") renderImportWait(); else renderHome();
 }
 window.addEventListener("hashchange", route);
 
@@ -573,6 +639,7 @@ function renderHome() {
     </form>
     <div class="samples"><span class="lab"><svg width="16" height="16" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>Try a sample:</span>
       ${SAMPLES.map((s, i) => `<button class="chip" type="button" data-s="${i}">${esc(s.name)}</button>`).join("")}</div>
+    <div class="bm-tip"><b>Most reliable for any site, even with a paywall:</b> open the article in your browser, then press the <b>Send to Reading LAB</b> bookmark. The page sends exactly the text you can see. <button class="link" type="button" id="bmBtn">Get the button →</button></div>
     <details class="opts">
       <summary>Test options</summary>
       <div class="opts-in">
@@ -609,6 +676,7 @@ function renderHome() {
   $$(".chip[data-s]").forEach(b => b.onclick = () => { $("#urlIn").value = SAMPLES[b.dataset.s].url; importUrl(SAMPLES[b.dataset.s].url); });
   $("#urlForm").onsubmit = e => { e.preventDefault(); importUrl($("#urlIn").value.trim()); };
   $("#pasteText").onclick = () => pasteTextDialog("");
+  $("#bmBtn").onclick = bookmarkletDialog;
   renderLibrary();
   loadServerInfo();
   window.scrollTo({ top: 0 });
@@ -673,12 +741,13 @@ async function importUrl(url) {
     const a = await extract(url, say);
     if (!a) {
       steps.forEach(s => s.done = true);
-      steps.push({ err: true, html: `This page could not be unlocked automatically (it may be behind a hard paywall or block robots). <button class="link" id="manualBtn" type="button">Paste the text yourself →</button>` });
+      steps.push({ err: true, html: `This page could not be read automatically (it may be behind a hard paywall or block robots). Open the article in your browser and press <b>Send to Reading LAB</b>, or <button class="link" id="manualBtn" type="button">paste the text yourself →</button> <button class="link" id="bmBtn2" type="button">Get the Send to Reading LAB button</button>` });
       progress(steps);
       $("#manualBtn").onclick = () => pasteTextDialog(url);
+      $("#bmBtn2").onclick = bookmarkletDialog;
       return;
     }
-    await buildAndSave({ url, title: a.title, byline: a.byline, source: a.site || hostOf(url), blocks: a.blocks, archived: a.archived }, say, steps);
+    await buildAndSave({ url, title: a.title, byline: a.byline, source: a.site || hostOf(url), blocks: a.blocks, archived: a.archived, warn: a.warn }, say, steps);
   } catch (e) {
     steps.forEach(s => s.done = true); steps.push({ err: true, text: e.message === "PIN" ? "Teacher PIN needed. Press Teacher (top right) and sign in." : "Something went wrong: " + e.message }); progress(steps);
   }
@@ -704,7 +773,7 @@ function pasteTextDialog(url) {
 async function buildAndSave(a, say, steps) {
   const trim = $("#trim") && $("#trim").checked;
   const paras = shapeParagraphs(a.blocks, trim);
-  const d = { v: 1, url: a.url, title: a.title || "Untitled article", byline: a.byline || "", source: a.source || "", archived: a.archived || "", paras, words: wc(paras.map(p => p.sents.join(" ")).join(" ")), created: new Date().toISOString() };
+  const d = { v: 1, url: a.url, title: a.title || "Untitled article", byline: a.byline || "", source: a.source || "", archived: a.archived || "", warn: a.warn || "", paras, words: wc(paras.map(p => p.sents.join(" ")).join(" ")), created: new Date().toISOString() };
   say(`Saving “${d.title}” (${d.words} words)…`);
   const id = await saveTest(d);
   d.id = id;
@@ -789,7 +858,8 @@ function renderArticle() {
       ${d.id.startsWith("local-") ? `<span>Saved on this device only.</span>` : `<button class="btn btn-line btn-sm" id="tCopy">Copy student link</button>`}
       ${API_URL ? `<button class="btn btn-line btn-sm" id="tRegen" ${generating[d.id] ? "disabled" : ""}>${hasTest() ? "Write new questions" : "Write questions"}</button>` : ""}
       <button class="btn btn-line btn-sm" id="tReset">Reset my progress</button>
-      <button class="btn btn-danger btn-sm" id="tDel">Delete</button></div>` : ""}
+      <button class="btn btn-danger btn-sm" id="tDel">Delete</button></div>
+    ${d.warn ? `<div class="warn-inline"><b>Check this article:</b> ${esc(d.warn)} To get the full text, open the original article in your browser and press <b>Send to Reading LAB</b> (<button class="link" id="tBm" type="button">get the button</button>), then delete this copy.</div>` : ""}` : ""}
   </div>`;
 
   let body = "";
@@ -843,6 +913,7 @@ function bindArticle() {
   const { d, p } = view;
   const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
   on("#tCopy", () => copy(studentLink(d.id)));
+  on("#tBm", bookmarkletDialog);
   on("#tRegen", async () => { if (!(await ensureTeacher())) return; generateFor(d.id, []); });
   on("#tReset", () => { view.p = blankProgress(); saveP(); stopTimers(); renderArticle(); });
   on("#tDel", () => confirmDelete(d.id, () => { location.hash = ""; }));
